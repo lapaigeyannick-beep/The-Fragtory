@@ -1,2 +1,3 @@
 Cloudflare Pages deployment trigger for the r2-webshop production branch.
 Updated after configuring admin authentication secrets.
+Redeploy after changing ADMIN_SESSION_SECRET to a Secret.
