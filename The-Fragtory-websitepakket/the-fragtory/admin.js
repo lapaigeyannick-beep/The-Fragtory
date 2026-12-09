@@ -1,0 +1,149 @@
+const $ = selector => document.querySelector(selector);
+let products = [];
+let editing = null;
+
+async function api(url, options = {}) {
+  const headers = {...(options.headers || {})};
+  if (options.body && !(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+  const response = await fetch(url, {...options, headers});
+  let data = {};
+  try { data = await response.json(); } catch {}
+  if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+  return data;
+}
+function message(element, text, error = false) {
+  element.textContent = text;
+  element.classList.toggle('error', error);
+}
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function newId() { return crypto.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`; }
+async function checkSession() {
+  try { const session = await api('/api/admin-session'); if (session.authenticated) showManager(); } catch {}
+}
+function showManager() {
+  $('#loginPanel').hidden = true;
+  $('#manager').hidden = false;
+  loadProducts();
+}
+async function loadProducts() {
+  try {
+    products = await api('/api/products?admin=1');
+    renderList();
+    if (editing) {
+      const product = products.find(item => item.id === editing);
+      if (product) fillForm(product); else resetForm();
+    }
+  } catch (error) { message($('#saveMessage'), error.message, true); }
+}
+function renderList() {
+  const element = $('#productList');
+  element.innerHTML = products.length ? products.map(product => {
+    const stock = product.items.reduce((sum, item) => sum + Number(item.stock || 0), 0);
+    return `<button type="button" data-id="${esc(product.id)}" class="${product.id === editing ? 'active' : ''}">${esc(product.name)}<small>${esc(product.category)} · ${product.mode === 'sizes' ? 'Per size' : 'WYSIWYG'} · ${stock} in stock${product.visible === false ? ' · Hidden' : ''}</small></button>`;
+  }).join('') : '<p class="emptyList">No products yet. Add your first coral.</p>';
+  element.querySelectorAll('button').forEach(button => button.onclick = () => {
+    const product = products.find(item => item.id === button.dataset.id);
+    if (!product) return;
+    editing = product.id;
+    fillForm(product);
+    renderList();
+  });
+}
+function resetForm() {
+  editing = null;
+  $('#productForm').reset();
+  $('#productId').value = '';
+  $('#visible').checked = true;
+  $('#formTitle').textContent = 'New product';
+  $('#deleteProduct').hidden = true;
+  $('#itemsEditor').innerHTML = '';
+  $('#mode').value = 'sizes';
+  addItem({label:'Small'}); addItem({label:'Medium'}); addItem({label:'Large'});
+  updateMode(); renderList(); message($('#saveMessage'), '');
+}
+function fillForm(product) {
+  editing = product.id;
+  $('#productId').value = product.id;
+  $('#name').value = product.name;
+  $('#category').value = product.category;
+  $('#mode').value = product.mode;
+  $('#description').value = product.description || '';
+  $('#visible').checked = product.visible !== false;
+  $('#formTitle').textContent = 'Edit product';
+  $('#deleteProduct').hidden = false;
+  $('#itemsEditor').innerHTML = '';
+  product.items.forEach(addItem);
+  updateMode(); message($('#saveMessage'), '');
+}
+function addItem(item = {}) {
+  const row = document.createElement('div');
+  row.className = 'itemRow';
+  row.dataset.id = item.id || '';
+  row.innerHTML = `<div><label>Size / specimen</label><input data-k="label" required maxlength="80" value="${esc(item.label || '')}" placeholder="Small or WYSIWYG #1"></div><div><label>Price (€)</label><input data-k="price" type="number" min="0" max="100000" step="0.01" required value="${item.price ?? ''}" placeholder="7.50"></div><div><label>Stock</label><input data-k="stock" type="number" min="0" max="100000" step="1" required value="${item.stock ?? 0}"></div><div class="itemImageField"><label>Photo URL / path</label><input data-k="image" maxlength="2048" value="${esc(item.image || '')}" placeholder="Upload a photo below"><input data-k="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="imageUpload"><img class="itemPreview" alt="Photo preview" ${item.image ? `src="${esc(item.image)}"` : 'hidden'}><small class="uploadStatus"></small></div><button type="button" class="itemRemove" title="Remove" aria-label="Remove size or specimen">×</button>`;
+  row.querySelector('.itemRemove').onclick = () => row.remove();
+  const imageInput = row.querySelector('[data-k="image"]');
+  const preview = row.querySelector('.itemPreview');
+  imageInput.addEventListener('change', () => {
+    const url = imageInput.value.trim();
+    if (url) { preview.src = url; preview.hidden = false; } else { preview.removeAttribute('src'); preview.hidden = true; }
+  });
+  row.querySelector('[data-k="file"]').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const status = row.querySelector('.uploadStatus');
+    const upload = row.querySelector('[data-k="file"]');
+    upload.disabled = true; status.textContent = 'Uploading photo…';
+    try {
+      const form = new FormData(); form.append('file', file);
+      const result = await api('/api/upload', {method:'POST', body:form});
+      imageInput.value = result.url; preview.src = result.url; preview.hidden = false;
+      status.textContent = 'Photo uploaded successfully';
+    } catch (error) { status.textContent = error.message; status.classList.add('error'); }
+    finally { upload.disabled = false; }
+  };
+  $('#itemsEditor').append(row);
+}
+function updateMode() {
+  const wysiwyg = $('#mode').value === 'wysiwyg';
+  $('#itemsTitle').textContent = wysiwyg ? 'Individual specimens' : 'Sizes and stock';
+  $('#itemsHelp').textContent = wysiwyg ? 'Each exact coral gets its own photo, price and availability.' : 'Each size can have its own photo, price and stock.';
+  $('#addItem').textContent = wysiwyg ? '＋ Add specimen' : '＋ Add size';
+}
+$('#mode').onchange = updateMode;
+$('#addItem').onclick = () => addItem({label:$('#mode').value === 'wysiwyg' ? `Specimen ${$('#itemsEditor').children.length + 1}` : ''});
+$('#newProduct').onclick = resetForm;
+$('#loginForm').onsubmit = async event => {
+  event.preventDefault(); message($('#loginMessage'), 'Signing in…');
+  try { await api('/api/admin-login', {method:'POST', body:JSON.stringify({password:$('#adminPassword').value})}); showManager(); }
+  catch (error) { message($('#loginMessage'), error.message, true); }
+};
+$('#logoutBtn').onclick = async () => {
+  try { await api('/api/admin-logout', {method:'POST'}); location.reload(); }
+  catch (error) { message($('#saveMessage'), error.message, true); }
+};
+$('#productForm').onsubmit = async event => {
+  event.preventDefault();
+  const rows = [...$('#itemsEditor').querySelectorAll('.itemRow')];
+  if (!rows.length) { message($('#saveMessage'), 'Add at least one size or specimen.', true); return; }
+  const items = rows.map(row => {
+    const value = key => row.querySelector(`[data-k="${key}"]`).value;
+    return {id:row.dataset.id || newId(), label:value('label').trim(), price:Number(value('price')), stock:Number(value('stock')), image:value('image').trim()};
+  });
+  const product = {id:editing || newId(), name:$('#name').value.trim(), category:$('#category').value, mode:$('#mode').value, description:$('#description').value.trim(), visible:$('#visible').checked, items};
+  const saveButton = $('#productForm').querySelector('[type="submit"]');
+  saveButton.disabled = true; message($('#saveMessage'), 'Saving product…');
+  try {
+    await api('/api/products', {method:'POST', body:JSON.stringify(product)});
+    editing = product.id; message($('#saveMessage'), 'Product saved.'); await loadProducts();
+  } catch (error) { message($('#saveMessage'), error.message, true); }
+  finally { saveButton.disabled = false; }
+};
+$('#deleteProduct').onclick = async () => {
+  if (!editing || !confirm('Delete this product? This cannot be undone.')) return;
+  try { await api(`/api/products?id=${encodeURIComponent(editing)}`, {method:'DELETE'}); resetForm(); await loadProducts(); }
+  catch (error) { message($('#saveMessage'), error.message, true); }
+};
+checkSession();
+resetForm();

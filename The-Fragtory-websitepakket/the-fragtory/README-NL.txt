@@ -1,55 +1,40 @@
-THE FRAGTORY — STARTPAKKET
-===========================
+THE FRAGTORY 2.0 — WEBSHOP + PRODUCTBEHEER (CLOUDFLARE PAGES)
 
 Wat zit erin?
-- index.html + styles.css + script.js: de website
-- data/products.json: productlijst die de website toont
-- .pages.yml: configuratie voor Pages CMS (beheer via browser)
-- media/products/: hier worden productfoto's bewaard zodra je ze uploadt in Pages CMS
-- assets/: eigen abstracte illustraties zodat de startpagina niet leeg oogt
+- De goedgekeurde v8-vormgeving blijft behouden.
+- Producten worden opgehaald via /api/products.
+- Adminpagina: /admin.html (afgeschermd met wachtwoord en sessiecookie).
+- Verkoopmethode per product: per formaat (Small/Medium/Large) of WYSIWYG (elk exact exemplaar apart).
+- Elk formaat/exemplaar heeft eigen prijs, voorraad en foto.
+- Winkelmandje en WhatsApp-/e-mailbestelling tonen gekozen formaat of WYSIWYG-exemplaar. De klant kan naam, e-mail, telefoonnummer en een bericht toevoegen.
+- Producten en voorraad worden bewaard in Cloudflare D1.
+- Foto's kunnen via de adminpagina naar Cloudflare R2 worden geüpload.
 
 BELANGRIJK
-Dit is een eerste, publiceerbaar startpakket. Er staan nog geen echte koraalproducten in,
-omdat productnamen, prijzen en foto's niet verzonnen mogen worden. De collectie toont
-een nette melding totdat je je eerste producten toevoegt.
+Dit pakket is nog niet live gekoppeld aan jouw Cloudflare-account en wijzigt je bestaande website niet. De databank en opslag moeten eerst in Cloudflare worden aangemaakt en gekoppeld. Er wordt niets naar productie gepubliceerd.
 
-PRODUCTBEHEER
-Pages CMS is een aparte gratis editor voor de inhoud van deze website.
-1. Plaats de inhoud van deze map in een GitHub-repository.
-2. Ga naar https://app.pagescms.org en meld aan met GitHub.
-3. Installeer de Pages CMS GitHub App voor die repository.
-4. Open de repository in Pages CMS. Het leest .pages.yml automatisch.
-5. Open 'Koraalproducten' om producten toe te voegen, foto's te uploaden,
-   prijzen/status te wijzigen of producten te verwijderen.
+EENMALIGE CLOUDFLARE-INSTELLING
+1. Maak in Cloudflare een D1-database aan, bijvoorbeeld met de naam fragtory-products.
+2. Open de database en voer de SQL uit bestand schema.sql uit.
+3. Ga naar Workers & Pages > jouw Pages-project > Settings > Functions > D1 database bindings.
+   Voeg binding toe met variabelenaam DB en selecteer de database fragtory-products.
+4. Maak een R2-bucket aan, bijvoorbeeld fragtory-product-images.
+5. Voeg bij hetzelfde Pages-project onder R2 bucket bindings een binding toe met variabelenaam IMAGES en selecteer die bucket.
+6. Voeg onder Settings > Variables and Secrets twee secrets toe:
+   - ADMIN_PASSWORD: een sterk, uniek wachtwoord van minstens 12 tekens voor /admin.html. Er is geen tweede geheim nodig.
+   Stel deze instellingen in voor de Preview-omgeving én later afzonderlijk voor Production.
+7. Deploy deze projectbestanden naar een Cloudflare Pages preview-omgeving om te testen. Pas na controle kan productie worden bijgewerkt.
 
-Per product:
-- Naam van het koraal
-- Prijs in euro (0 = 'Prijs op aanvraag')
-- Beschikbaarheid: Available / Reserved / Sold
-- Korte omschrijving
-- Eén of meerdere foto's
-- 'Tonen op de website' aan/uit
+GEBRUIK
+- Open /admin.html en meld aan met ADMIN_PASSWORD.
+- Kies New om een product te maken.
+- Kies Per size of WYSIWYG.
+- Voeg per formaat/exemplaar prijs, voorraad en foto toe. Foto's uploaden kan via de bestandskiezer; daarvoor moet de R2-binding actief zijn.
+- Save product. Het product verschijnt in de shop als Visible in shop is aangevinkt.
 
-WhatsApp
-Het nummer is ingesteld op 32494370324 (België, zonder +).
-Per product wordt automatisch een WhatsApp-bericht met de productnaam klaargezet.
-
-GRATIS HOSTING
-Cloudflare Pages kan een statische site gratis hosten.
-Na upload naar GitHub:
-1. Maak een account op https://dash.cloudflare.com/
-2. Ga naar Workers & Pages > Create > Pages > Connect to Git.
-3. Kies de repository.
-4. Build command: leeg laten.
-5. Build output directory: /
-6. Deploy.
-
-De gratis Cloudflare Pages-limieten kunnen wijzigen; controleer ze bij publicatie.
-Een eigen .be-domeinnaam is niet inbegrepen. Het gratis adres is doorgaans
-jouw-project.pages.dev.
-
-LET OP
-Pages CMS bewaart de content in GitHub. Wijzigingen worden als repository-commits opgeslagen.
-Cloudflare Pages kan gekoppeld worden aan dezelfde repository en publiceert wijzigingen
-automatisch. Er is geen eigen betaalde server of database nodig.
-Website-update
+TECHNISCHE NOTITIES
+- De voorbeeldproducten worden alleen lokaal getoond wanneer je de demo rechtstreeks opent of via localhost bekijkt. Op de echte website verschijnen bij een API-storing geen fictieve demo-producten.
+- Adminbeheer vereist D1 en ADMIN_PASSWORD. Foto-upload vereist ook R2.
+- Bestellen verloopt als aanvraag via WhatsApp of e-mail. E-mailbestellingen openen Gmail met thefragtory@gmail.com als ontvanger en vullen de winkelmand plus klantgegevens in. De naam is verplicht; e-mail, telefoon en bericht zijn optioneel. Op het moment van verzenden wordt de actuele voorraad opnieuw gecontroleerd.
+- De winkelmand bewaakt de voorraad en controleert die nogmaals vlak vóór het openen van WhatsApp of Gmail. Dit is nadrukkelijk geen voorraadreservering: twee klanten kunnen bijna gelijktijdig een aanvraag sturen. Pas nadat jij de aanvraag aanvaardt, bevestig je de bestelling en pas je de voorraad handmatig aan in het productbeheer. Er wordt dus nooit automatisch voorraad afgeboekt op basis van een vrijblijvende aanvraag.
+- Test de adminlogin en API alleen via HTTPS op Cloudflare Pages; de sessiecookie is Secure.

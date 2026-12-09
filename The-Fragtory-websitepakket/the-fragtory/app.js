@@ -1,0 +1,101 @@
+let products = [];
+let productLoadError = false;
+const fallbackProducts = [
+  {id:'demo-monti',name:'Montipora Forest Fire',category:'SPS',mode:'sizes',description:'An easy-care SPS coral with red polyps and a green base.',visible:true,items:[{id:'small',label:'Small',price:7.5,stock:5,image:'media/products/4182219169.jpg'},{id:'medium',label:'Medium',price:12.5,stock:2,image:'media/products/4182219169.jpg'},{id:'large',label:'Large',price:18,stock:0,image:'media/products/4182219169.jpg'}]},
+  {id:'demo-zoas',name:'Watermelon Zoanthids',category:'Soft Corals',mode:'wysiwyg',description:'Colourful zoanthids with a fast-growing colony.',visible:true,items:[{id:'frag-01',label:'Specimen 01',price:7.5,stock:1,image:'media/products/466735173_10231079050653885_3560079333171255719_n.jpg'},{id:'frag-02',label:'Specimen 02',price:9.5,stock:0,image:'media/products/466913028_10231079050413879_6628314836125218705_n.jpg'}]}
+];
+const cart = {};
+let activeCategory = 'All';
+const euro = n => new Intl.NumberFormat('en-BE',{style:'currency',currency:'EUR'}).format(Number(n)||0);
+const safe = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stockFor = (p,it) => Math.max(0,Number(it?.stock)||0);
+const cartQuantity = (productId,itemId) => cart[`${productId}:${itemId}`]?.quantity || 0;
+function available(p) { return p.items.reduce((n,x)=>n+stockFor(p,x),0); }
+function renderProducts() {
+  const shown = products.map((p,index)=>({...p,index})).filter(p=>p.visible!==false&&(activeCategory==='All'||p.category===activeCategory));
+  document.querySelector('#products').innerHTML = shown.length ? shown.map(p=>{
+    const firstAvailable = Math.max(0,p.items.findIndex(it=>stockFor(p,it)>0));
+    const options = p.items.map((it,j)=>`<option value="${j}" ${stockFor(p,it)<=0?'disabled':''}>${safe(it.label)} — ${euro(it.price)}${stockFor(p,it)<=0?' (sold out)':''}</option>`).join('');
+    const initial = p.items[firstAvailable] || p.items[0] || {};
+    return `<article class="product"><img class="productPhoto" id="photo-${p.index}" src="${safe(initial.image||'assets/coral-mark.png')}" alt="${safe(p.name)}"><div class="productInfo"><span class="productCategory">${safe(p.category)}</span><h3>${safe(p.name)}</h3><div class="desc">${safe(p.description||'')}</div><label class="variantLabel" for="variant-${p.index}">${p.mode==='wysiwyg'?'Choose specimen':'Choose size'}</label><select class="variantSelect" id="variant-${p.index}" onchange="updateProductCard(${p.index},this.value)" ${available(p)<=0?'disabled':''}>${options}</select><div class="price" id="price-${p.index}">${euro(initial.price||0)}</div><p class="status" id="status-${p.index}">${available(p)>0?'● Available':'● Currently out of stock'}</p><button class="add" id="add-${p.index}" ${available(p)<=0?'disabled':''} onclick="add(${p.index})">＋ Add to cart</button></div></article>`;
+  }).join('') : `<p class="emptyCategory">${productLoadError ? 'Our corals are temporarily unavailable. Please try again shortly.' : `No ${safe(activeCategory==='All'?'':activeCategory+' ')}corals available right now. Check back soon!`}</p>`;
+  shown.forEach(p=>{ if(p.items.some(it=>stockFor(p,it)>0)) document.querySelector(`#variant-${p.index}`).value=String(p.items.findIndex(it=>stockFor(p,it)>0)); });
+  document.querySelectorAll('.categoryFilter').forEach(b=>b.classList.toggle('active',b.dataset.category===activeCategory));
+}
+function selectedItem(i) { const sel=document.querySelector(`#variant-${i}`); return products[i]?.items[Number(sel?.value||0)]; }
+function updateProductCard(i,j) {
+  const p=products[i],it=p?.items[Number(j)]; if(!it)return;
+  document.querySelector(`#photo-${i}`).src=it.image||'assets/coral-mark.png';
+  document.querySelector(`#price-${i}`).textContent=euro(it.price);
+  const inCart=cartQuantity(p.id,it.id),stock=stockFor(p,it);
+  document.querySelector(`#add-${i}`).disabled=stock<=inCart;
+  document.querySelector(`#status-${i}`).textContent=stock<=0?'● Currently out of stock':stock<=inCart?'● Maximum available quantity in cart':'● Available';
+}
+document.querySelectorAll('.categoryFilter').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.category;renderProducts()}));
+function add(i) {
+  const p=products[i],it=selectedItem(i); if(!p||!it)return;
+  const key=`${p.id}:${it.id}`,stock=stockFor(p,it);
+  if((cart[key]?.quantity||0)>=stock){updateProductCard(i,document.querySelector(`#variant-${i}`).value);return;}
+  cart[key]={productId:p.id,itemId:it.id,name:p.name,label:it.label,price:Number(it.price),quantity:(cart[key]?.quantity||0)+1};
+  renderCart();updateProductCard(i,document.querySelector(`#variant-${i}`).value);openCart();
+}
+function change(key,delta) {
+  const line=cart[key];if(!line)return;
+  const product=products.find(p=>p.id===line.productId),item=product?.items.find(it=>it.id===line.itemId);
+  const next=line.quantity+delta;
+  if(next<=0)delete cart[key];
+  else if(item && next<=stockFor(product,item))line.quantity=next;
+  renderCart();
+  if(product){const index=products.indexOf(product),select=document.querySelector(`#variant-${index}`);if(select){select.value=String(Math.max(0,product.items.findIndex(it=>it.id===item?.id)));updateProductCard(index,select.value);}}
+}
+function renderCart() {
+  const entries=Object.entries(cart),count=entries.reduce((s,[,x])=>s+x.quantity,0),total=entries.reduce((s,[,x])=>s+x.price*x.quantity,0);
+  document.querySelector('#count').textContent=count;document.querySelector('#total').textContent=euro(total);document.querySelector('#cartSummary').textContent=`${count} items · ${euro(total)}`;
+  document.querySelector('#cartLines').innerHTML=entries.length?entries.map(([key,x])=>`<div class="cartLine"><div><b>${safe(x.name)} — ${safe(x.label)}</b><br><small>${euro(x.price)} each</small></div><div class="qty"><button aria-label="Remove one" onclick="change('${safe(key)}',-1)">−</button>${x.quantity}<button aria-label="Add one" onclick="change('${safe(key)}',1)">+</button></div></div>`).join(''):'<p style="color:#aab4ca">Your shopping cart is empty.</p>';
+}
+function openCart(){document.querySelector('#drawer').classList.add('open');document.querySelector('#shade').classList.add('open');}
+function closeCart(){document.querySelector('#drawer').classList.remove('open');document.querySelector('#shade').classList.remove('open');}
+function orderText(){
+  const entries=Object.values(cart),lines=entries.map(x=>`${x.quantity} × ${x.name} (${x.label}) — ${euro(x.price*x.quantity)}`),total=entries.reduce((s,x)=>s+x.price*x.quantity,0);
+  const name=document.querySelector('#customerName').value.trim();
+  const email=document.querySelector('#customerEmail').value.trim();
+  const phone=document.querySelector('#customerPhone').value.trim();
+  const note=document.querySelector('#customerNote').value.trim();
+  return `Hello The Fragtory,\n\nI would like to enquire about the following order:\n${lines.join('\n')}\n\nTotal: ${euro(total)}\n\nCustomer details\nName: ${name}\nE-mail: ${email||'Not provided'}\nPhone: ${phone||'Not provided'}\nMessage: ${note||'None'}\n\nPlease confirm availability and let me know the next steps. This is an order enquiry, not a confirmed reservation.\nThank you!`;
+}
+function validateCustomer(){
+  if(!Object.keys(cart).length){alert('Your shopping cart is empty.');return false;}
+  const name=document.querySelector('#customerName').value.trim();
+  const email=document.querySelector('#customerEmail').value.trim();
+  if(!name){alert('Please enter your name.');document.querySelector('#customerName').focus();return false;}
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert('Please enter a valid email address.');document.querySelector('#customerEmail').focus();return false;}
+  return true;
+}
+async function verifyLatestStock(){
+  const localPreview=location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+  if(localPreview)return true;
+  try{
+    const response=await fetch('/api/products',{cache:'no-store'});
+    if(!response.ok)throw Error('Could not verify current stock.');
+    const latest=await response.json();
+    for(const [key,line] of Object.entries(cart)){
+      const product=latest.find(p=>p.id===line.productId),item=product?.items.find(i=>i.id===line.itemId),stock=item?Math.max(0,Number(item.stock)||0):0;
+      if(!item||stock<line.quantity){
+        products=latest;renderProducts();
+        if(stock===0)delete cart[key];else line.quantity=stock;
+        renderCart();
+        alert(`The available stock for ${line.name} (${line.label}) has changed. Your cart has been updated. Please check it before ordering.`);
+        return false;
+      }
+    }
+    products=latest;
+    return true;
+  }catch(error){alert('We could not check the latest stock. Please try again in a moment.');return false;}
+}
+document.querySelector('#openCart').onclick=openCart;document.querySelector('#viewCart').onclick=openCart;
+document.querySelector('#whatsappBar').onclick=()=>{openCart();if(Object.keys(cart).length)document.querySelector('#whatsapp').focus();};
+document.querySelector('#closeCart').onclick=closeCart;document.querySelector('#shade').onclick=closeCart;
+document.querySelector('#whatsapp').onclick=async()=>{if(!validateCustomer())return;if(!await verifyLatestStock())return;location.href='https://wa.me/32494370324?text='+encodeURIComponent(orderText());};
+document.querySelector('#email').onclick=async()=>{if(!validateCustomer())return;if(!await verifyLatestStock())return;location.href='https://mail.google.com/mail/?view=cm&fs=1&to=thefragtory@gmail.com&su='+encodeURIComponent('Order enquiry — The Fragtory')+'&body='+encodeURIComponent(orderText());};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart();});
+(async()=>{try{const r=await fetch('/api/products',{cache:'no-store'});if(!r.ok)throw Error('Products API unavailable');const data=await r.json();products=Array.isArray(data)?data:[];}catch{const localPreview=location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';products=localPreview?fallbackProducts:[];productLoadError=!localPreview;}renderProducts();renderCart();})();
