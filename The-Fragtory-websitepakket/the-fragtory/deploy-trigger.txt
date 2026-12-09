@@ -1,0 +1,1 @@
+Cloudflare Pages deployment trigger for the r2-webshop production branch.
