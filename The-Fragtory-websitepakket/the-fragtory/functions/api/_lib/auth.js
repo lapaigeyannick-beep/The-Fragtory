@@ -21,4 +21,4 @@ export async function isAdmin(request, secret) {
 export function sessionCookie(value) { return `${COOKIE}=${value}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800`; }
 export function clearCookie() { return `${COOKIE}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`; }
 export function json(data,status=200,headers={}) { return new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...headers}}); }
-export async function requireAdmin(request,env) { return isAdmin(request,env.ADMIN_SESSION_SECRET); }
+export async function requireAdmin(request,env) { return isAdmin(request,env.ADMIN_SESSION_SECRET || env.ADMIN_PASSWORD); }
