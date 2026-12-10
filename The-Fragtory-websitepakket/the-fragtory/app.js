@@ -6,6 +6,7 @@ const fallbackProducts = [
 ];
 const cart = {};
 let activeCategory = 'All';
+let searchTerm = '';
 const euro = n => new Intl.NumberFormat('en-BE',{style:'currency',currency:'EUR'}).format(Number(n)||0);
 const safe = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stockFor = (p,it) => Math.max(0,Number(it?.stock)||0);
@@ -31,19 +32,26 @@ function openPhotoViewer(src,alt){
   const style=document.createElement('style');
   style.textContent='.productPhoto{cursor:zoom-in}.photoViewer{position:fixed;inset:0;z-index:10000;background:rgba(5,8,18,.94);display:none;align-items:center;justify-content:center;padding:4vh 4vw;cursor:zoom-out}.photoViewer.open{display:flex}.photoViewerImage{display:block;max-width:92vw;max-height:92vh;width:auto;height:auto;object-fit:contain;cursor:default;border-radius:10px}.photoViewerClose{position:absolute;top:18px;right:24px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:34px;line-height:1;width:46px;height:46px;border-radius:50%;cursor:pointer}';
   document.head.appendChild(style);
+  style.textContent += ".shopSearch{display:flex;align-items:center;gap:8px;margin:-4px 0 18px;padding:10px 14px;border:1px solid #28539b;border-radius:12px;background:#081329;box-shadow:0 0 16px #176dce22}.shopSearch[hidden]{display:none}.shopSearch input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit;padding:5px 2px}.shopSearch input:focus{outline:0}.shopSearch input::placeholder{color:#8e9bb8}.shopSearch .clearSearch{border:0;background:transparent;color:#9eafd0;font-size:25px;line-height:1;padding:0 5px}.shopSearch .clearSearch:hover{color:#fff}";
   document.querySelector('#products').addEventListener('click',e=>{
     const photo=e.target.closest('.productPhoto');
     if(photo)openPhotoViewer(photo.currentSrc||photo.src,photo.alt);
   });
 })();
 function renderProducts() {
-  const shown = products.map((p,index)=>({...p,index})).filter(p=>p.visible!==false&&(activeCategory==='All'||p.category===activeCategory));
+  const query=searchTerm.trim().toLocaleLowerCase();
+  const shown = products.map((p,index)=>({...p,index})).filter(p=>{
+    if(p.visible===false||(activeCategory!=='All'&&p.category!==activeCategory))return false;
+    if(!query)return true;
+    const searchable=[p.name,p.category,p.description,...(p.items||[]).flatMap(it=>[it.label,it.name])].join(' ').toLocaleLowerCase();
+    return searchable.includes(query);
+  });
   document.querySelector('#products').innerHTML = shown.length ? shown.map(p=>{
     const firstAvailable = Math.max(0,p.items.findIndex(it=>stockFor(p,it)>0));
     const options = p.items.map((it,j)=>`<option value="${j}" ${stockFor(p,it)<=0?'disabled':''}>${safe(it.label)} — ${euro(it.price)}${stockFor(p,it)<=0?' (sold out)':''}</option>`).join('');
     const initial = p.items[firstAvailable] || p.items[0] || {};
     return `<article class="product"><img class="productPhoto" id="photo-${p.index}" src="${safe(initial.image||'assets/coral-mark.png')}" style="object-fit:${initial.imageFit === 'contain' ? 'contain' : 'cover'};object-position:${safe(initial.imagePosition||'center')}" alt="${safe(p.name)}"><div class="productInfo"><span class="productCategory">${safe(p.category)}</span><h3>${safe(p.name)}</h3><div class="desc">${safe(p.description||'')}</div><label class="variantLabel" for="variant-${p.index}">${p.mode==='wysiwyg'?'Choose specimen':'Choose size'}</label><select class="variantSelect" id="variant-${p.index}" onchange="updateProductCard(${p.index},this.value)" ${available(p)<=0?'disabled':''}>${options}</select><div class="price" id="price-${p.index}">${euro(initial.price||0)}</div><p class="status" id="status-${p.index}">${available(p)>0?'● Available':'● Currently out of stock'}</p><button class="add" id="add-${p.index}" ${available(p)<=0?'disabled':''} onclick="add(${p.index})">＋ Add to cart</button></div></article>`;
-  }).join('') : `<p class="emptyCategory">${productLoadError ? 'Our corals are temporarily unavailable. Please try again shortly.' : `No ${safe(activeCategory==='All'?'':activeCategory+' ')}corals available right now. Check back soon!`}</p>`;
+  }).join('') : `<p class="emptyCategory">${productLoadError ? 'Our corals are temporarily unavailable. Please try again shortly.' : (searchTerm.trim()?`No corals found for “${safe(searchTerm.trim())}”. Try another search.`:`No ${safe(activeCategory==='All'?'':activeCategory+' ')}corals available right now. Check back soon!`)}</p>`;
   shown.forEach(p=>{ if(p.items.some(it=>stockFor(p,it)>0)) document.querySelector(`#variant-${p.index}`).value=String(p.items.findIndex(it=>stockFor(p,it)>0)); });
   document.querySelectorAll('.categoryFilter').forEach(b=>b.classList.toggle('active',b.dataset.category===activeCategory));
 }
@@ -57,6 +65,36 @@ function updateProductCard(i,j) {
   document.querySelector(`#status-${i}`).textContent=stock<=0?'● Currently out of stock':stock<=inCart?'● Maximum available quantity in cart':'● Available';
 }
 document.querySelectorAll('.categoryFilter').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.category;renderProducts()}));
+
+(function setupSearch(){
+  const button=document.querySelector('.search');
+  const shop=document.querySelector('#shop');
+  const filters=document.querySelector('.categoryFilters');
+  if(!button||!shop||!filters)return;
+  const panel=document.createElement('div');
+  panel.className='shopSearch';
+  panel.hidden=true;
+  panel.innerHTML='<input type="search" id="coralSearchInput" placeholder="Search corals by name, category or description..." aria-label="Search corals"><button type="button" class="clearSearch" aria-label="Clear search">×</button>';
+  shop.insertBefore(panel,filters);
+  const input=panel.querySelector('input');
+  const clear=panel.querySelector('.clearSearch');
+  button.setAttribute('aria-expanded','false');
+  button.addEventListener('click',()=>{
+    const opening=panel.hidden;
+    panel.hidden=!opening;
+    button.setAttribute('aria-expanded',String(opening));
+    if(opening){input.focus();shop.scrollIntoView({behavior:'smooth',block:'start'});}
+    else{searchTerm='';input.value='';renderProducts();}
+  });
+  input.addEventListener('input',()=>{
+    searchTerm=input.value;
+    renderProducts();
+  });
+  clear.addEventListener('click',()=>{
+    input.value='';searchTerm='';renderProducts();input.focus();
+  });
+})();
+
 function add(i) {
   const p=products[i],it=selectedItem(i); if(!p||!it)return;
   const key=`${p.id}:${it.id}`,stock=stockFor(p,it);
