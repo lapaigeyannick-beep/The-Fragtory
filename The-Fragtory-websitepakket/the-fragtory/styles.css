@@ -14,3 +14,22 @@
   nav{top:118px}
   .footer-logo img{width:160px;height:60px}
 }
+
+/* Brand typography: geometric display face inspired by the Fragtory wordmark */
+.button,
+.product-wa,
+.eyebrow,
+.topline {
+  font-family: 'Orbitron', var(--display), sans-serif;
+  font-weight: 700;
+}
+.button,
+.product-wa {
+  letter-spacing: .075em;
+}
+.eyebrow {
+  letter-spacing: .14em;
+}
+.topline {
+  letter-spacing: .19em;
+}
