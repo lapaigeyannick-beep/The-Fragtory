@@ -4,7 +4,7 @@ const validProduct = p => p && typeof p.id==='string' && typeof p.name==='string
 export async function onRequestGet({env}) {
   if (!env.DB) return json({error:'Database is not configured.'},503);
   const {results=[]}=await env.DB.prepare('SELECT data FROM products ORDER BY sort_order, id').all();
-  return json(results.map(r=>JSON.parse(r.data)));
+  return json(results.map(r=>{const product=JSON.parse(r.data);for(const item of product.items||[]){if(typeof item.image==='string' && item.image.startsWith('/api/images/')){const key=item.image.slice('/api/images/'.length);item.image=`/api/images?key=${encodeURIComponent(key)}`;}}return product;}));
 }
 export async function onRequestPost({request,env}) {
   if (!await requireAdmin(request,env)) return json({error:'Not authorised.'},401);
