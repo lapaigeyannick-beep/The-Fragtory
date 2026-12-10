@@ -11,6 +11,31 @@ const safe = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const stockFor = (p,it) => Math.max(0,Number(it?.stock)||0);
 const cartQuantity = (productId,itemId) => cart[`${productId}:${itemId}`]?.quantity || 0;
 function available(p) { return p.items.reduce((n,x)=>n+stockFor(p,x),0); }
+function openPhotoViewer(src,alt){
+  if(!src)return;
+  let viewer=document.querySelector('#photoViewer');
+  if(!viewer){
+    viewer=document.createElement('div');
+    viewer.id='photoViewer';
+    viewer.className='photoViewer';
+    viewer.innerHTML='<button class="photoViewerClose" type="button" aria-label="Close photo">×</button><img class="photoViewerImage" alt="">';
+    document.body.appendChild(viewer);
+    viewer.addEventListener('click',e=>{if(e.target===viewer||e.target.closest('.photoViewerClose'))viewer.classList.remove('open');});
+  }
+  const image=viewer.querySelector('.photoViewerImage');
+  image.src=src;
+  image.alt=alt||'Coral photo';
+  viewer.classList.add('open');
+}
+(function setupPhotoViewer(){
+  const style=document.createElement('style');
+  style.textContent='.productPhoto{cursor:zoom-in}.photoViewer{position:fixed;inset:0;z-index:10000;background:rgba(5,8,18,.94);display:none;align-items:center;justify-content:center;padding:4vh 4vw;cursor:zoom-out}.photoViewer.open{display:flex}.photoViewerImage{display:block;max-width:92vw;max-height:92vh;width:auto;height:auto;object-fit:contain;cursor:default;border-radius:10px}.photoViewerClose{position:absolute;top:18px;right:24px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:34px;line-height:1;width:46px;height:46px;border-radius:50%;cursor:pointer}';
+  document.head.appendChild(style);
+  document.querySelector('#products').addEventListener('click',e=>{
+    const photo=e.target.closest('.productPhoto');
+    if(photo)openPhotoViewer(photo.currentSrc||photo.src,photo.alt);
+  });
+})();
 function renderProducts() {
   const shown = products.map((p,index)=>({...p,index})).filter(p=>p.visible!==false&&(activeCategory==='All'||p.category===activeCategory));
   document.querySelector('#products').innerHTML = shown.length ? shown.map(p=>{
@@ -97,5 +122,5 @@ document.querySelector('#whatsappBar').onclick=()=>{openCart();if(Object.keys(ca
 document.querySelector('#closeCart').onclick=closeCart;document.querySelector('#shade').onclick=closeCart;
 document.querySelector('#whatsapp').onclick=async()=>{if(!validateCustomer())return;if(!await verifyLatestStock())return;location.href='https://wa.me/32494370324?text='+encodeURIComponent(orderText());};
 document.querySelector('#email').onclick=async()=>{if(!validateCustomer())return;if(!await verifyLatestStock())return;location.href='https://mail.google.com/mail/?view=cm&fs=1&to=thefragtory@gmail.com&su='+encodeURIComponent('Order enquiry — The Fragtory')+'&body='+encodeURIComponent(orderText());};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();document.querySelector('#photoViewer')?.classList.remove('open');}});
 (async()=>{try{const r=await fetch('/api/products',{cache:'no-store'});if(!r.ok)throw Error('Products API unavailable');const data=await r.json();products=Array.isArray(data)?data:[];}catch{const localPreview=location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';products=localPreview?fallbackProducts:[];productLoadError=!localPreview;}renderProducts();renderCart();})();
