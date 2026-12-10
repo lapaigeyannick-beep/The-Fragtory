@@ -3,7 +3,7 @@ const validItem = x => x && typeof x.id==='string' && typeof x.label==='string' 
 const validProduct = p => p && typeof p.id==='string' && typeof p.name==='string' && p.name.trim() && ['LPS','SPS','Soft Corals'].includes(p.category) && ['sizes','wysiwyg'].includes(p.mode) && Array.isArray(p.items) && p.items.length>0 && p.items.every(validItem);
 export async function onRequestGet({env}) {
   if (!env.DB) return json({error:'Database is not configured.'},503);
-  const {results=[]}=await env.DB.prepare('SELECT data FROM products ORDER BY sort_order, name').all();
+  const {results=[]}=await env.DB.prepare('SELECT data FROM products ORDER BY sort_order, id').all();
   return json(results.map(r=>JSON.parse(r.data)));
 }
 export async function onRequestPost({request,env}) {
