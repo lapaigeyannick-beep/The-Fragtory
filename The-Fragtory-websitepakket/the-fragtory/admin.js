@@ -85,8 +85,8 @@ function applyPreviewFraming(row) {
 function addItem(item = {}) {
   const row = document.createElement('div');
   row.className = 'itemRow';
-  row.dataset.id = item.id || '';
-  row.innerHTML = `<div><label>Size / specimen</label><input data-k="label" required maxlength="80" value="${esc(item.label || '')}" placeholder="Small or WYSIWYG #1"></div><div><label>Price (€)</label><input data-k="price" type="number" min="0" max="100000" step="0.01" required value="${item.price ?? ''}" placeholder="7.50"></div><div><label>Stock</label><input data-k="stock" type="number" min="0" max="100000" step="1" required value="${item.stock ?? 0}"></div><div class="itemImageField"><label>Photo URL / path</label><input data-k="image" maxlength="2048" value="${esc(item.image || '')}" placeholder="Upload a photo below"><input data-k="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="imageUpload"><div class="framingControls"><div><label>Photo framing</label><select data-k="imageFit"><option value="cover">Fill frame (crop)</option><option value="contain">Show full photo</option></select></div><div><label>Focus position</label><select data-k="imagePosition"><option value="center">Center</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="left top">Top left</option><option value="right top">Top right</option><option value="left bottom">Bottom left</option><option value="right bottom">Bottom right</option></select></div></div><img class="itemPreview" alt="Photo preview" ${item.image ? `src="${esc(item.image)}"` : 'hidden'}><small class="uploadStatus"></small></div><button type="button" class="itemRemove" title="Remove" aria-label="Remove size or specimen">×</button>`;
+  row.dataset.id = item.id || '';\n  row.dataset.gallery = JSON.stringify(item.images?.length ? item.images : (item.image ? [item.image] : []));
+  row.innerHTML = `<div><label>Size / specimen</label><input data-k="label" required maxlength="80" value="${esc(item.label || '')}" placeholder="Small or WYSIWYG #1"></div><div><label>Price (€)</label><input data-k="price" type="number" min="0" max="100000" step="0.01" required value="${item.price ?? ''}" placeholder="7.50"></div><div><label>Stock</label><input data-k="stock" type="number" min="0" max="100000" step="1" required value="${item.stock ?? 0}"></div><div class="itemImageField"><label>Main photo URL / path</label><input data-k="image" maxlength="2048" value="${esc(item.image || item.images?.[0] || '')}" placeholder="Upload a photo below"><input data-k="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="imageUpload"><label>More photos of this same coral (select multiple)</label><input data-k="galleryFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple class="imageUpload"><div class="galleryStatus"></div><div class="framingControls"><div><label>Photo framing</label><select data-k="imageFit"><option value="cover">Fill frame (crop)</option><option value="contain">Show full photo</option></select></div><div><label>Focus position</label><select data-k="imagePosition"><option value="center">Center</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="left top">Top left</option><option value="right top">Top right</option><option value="left bottom">Bottom left</option><option value="right bottom">Bottom right</option></select></div></div><img class="itemPreview" alt="Photo preview" ${item.image ? `src="${esc(item.image)}"` : 'hidden'}><small class="uploadStatus"></small></div><button type="button" class="itemRemove" title="Remove" aria-label="Remove size or specimen">×</button>`;
   row.querySelector('[data-k="imageFit"]').value = item.imageFit || 'cover';
   row.querySelector('[data-k="imagePosition"]').value = item.imagePosition || 'center';
   row.querySelectorAll('[data-k="imageFit"],[data-k="imagePosition"]').forEach(control => control.addEventListener('change', () => applyPreviewFraming(row)));
@@ -94,6 +94,21 @@ function addItem(item = {}) {
   row.querySelector('.itemRemove').onclick = () => row.remove();
   const imageInput = row.querySelector('[data-k="image"]');
   const preview = row.querySelector('.itemPreview');
+  const galleryStatus = row.querySelector('.galleryStatus');
+  const galleryInput = row.querySelector('[data-k="galleryFiles"]');
+  const galleryUrls = () => { try { return JSON.parse(row.dataset.gallery || '[]'); } catch { return []; } };
+  galleryInput.onchange = async event => {
+    const files = [...event.target.files]; if (!files.length) return;
+    galleryInput.disabled = true; galleryStatus.textContent = 'Uploading additional photos…';
+    try {
+      const urls = galleryUrls();
+      for (const file of files) { const form = new FormData(); form.append('file', file); const result = await api('/api/upload', {method:'POST', body:form}); urls.push(result.url); }
+      row.dataset.gallery = JSON.stringify([...new Set(urls)]);
+      if (!imageInput.value.trim() && urls.length) { imageInput.value = urls[0]; preview.src = urls[0]; preview.hidden = false; }
+      galleryStatus.textContent = `${urls.length} photo(s) linked to this coral.`;
+    } catch (error) { galleryStatus.textContent = error.message; galleryStatus.classList.add('error'); }
+    finally { galleryInput.disabled = false; galleryInput.value = ''; }
+  };
   imageInput.addEventListener('change', () => {
     const url = imageInput.value.trim();
     if (url) { preview.src = url; preview.hidden = false; } else { preview.removeAttribute('src'); preview.hidden = true; }
@@ -138,7 +153,7 @@ $('#productForm').onsubmit = async event => {
   if (!rows.length) { message($('#saveMessage'), 'Add at least one size or specimen.', true); return; }
   const items = rows.map(row => {
     const value = key => row.querySelector(`[data-k="${key}"]`).value;
-    return {id:row.dataset.id || newId(), label:value('label').trim(), price:Number(value('price')), stock:Number(value('stock')), image:value('image').trim(), imageFit:value('imageFit'), imagePosition:value('imagePosition')};
+    const images = [...new Set([value('image').trim(), ...JSON.parse(row.dataset.gallery || '[]')].filter(Boolean))];\n    return {id:row.dataset.id || newId(), label:value('label').trim(), price:Number(value('price')), stock:Number(value('stock')), image:images[0] || value('image').trim(), images, imageFit:value('imageFit'), imagePosition:value('imagePosition')};
   });
   const product = {id:editing || newId(), name:$('#name').value.trim(), category:$('#category').value, mode:$('#mode').value, description:$('#description').value.trim(), visible:$('#visible').checked, items};
   const saveButton = $('#productForm').querySelector('[type="submit"]');
