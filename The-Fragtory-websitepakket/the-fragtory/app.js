@@ -55,12 +55,12 @@ function renderProducts() {
     return searchable.includes(query);
   });
   document.querySelector('#products').innerHTML = shown.length ? shown.map(p=>{
-    const firstAvailable = Math.max(0,p.items.findIndex(it=>stockFor(p,it)>0));
-    const options = p.items.map((it,j)=>`<option value="${j}" ${stockFor(p,it)<=0?'disabled':''}>${safe(it.label)} — ${euro(it.price)}${stockFor(p,it)<=0?' (sold out)':''}</option>`).join('');
+    const largeAvailable = p.items.findIndex(it=>String(it.label||'').trim().toLowerCase()==='large' && stockFor(p,it)>0);
+    const firstAvailable = Math.max(0,largeAvailable>=0?largeAvailable:p.items.findIndex(it=>stockFor(p,it)>0));
+    const options = p.items.map((it,j)=>`<option value="${j}" ${j===firstAvailable?'selected':''} ${stockFor(p,it)<=0?'disabled':''}>${safe(it.label)} — ${euro(it.price)}${stockFor(p,it)<=0?' (sold out)':''}</option>`).join('');
     const initial = p.items[firstAvailable] || p.items[0] || {};
     return `<article class="product"><img class="productPhoto" data-product="${p.index}" data-item="${firstAvailable}" id="photo-${p.index}" src="${safe((initial.images?.[0]||initial.image)||'assets/coral-mark.png')}" style="object-fit:${initial.imageFit === 'contain' ? 'contain' : 'cover'};object-position:${safe(initial.imagePosition||'center')}" alt="${safe(p.name)}"><div class="productInfo"><span class="productCategory">${safe(p.category)}</span><h3>${safe(p.name)}</h3><div class="desc">${safe(p.description||'')}</div><label class="variantLabel" for="variant-${p.index}">${p.mode==='wysiwyg'?'Choose specimen':'Choose size'}</label><select class="variantSelect" id="variant-${p.index}" onchange="updateProductCard(${p.index},this.value)" ${available(p)<=0?'disabled':''}>${options}</select><div class="price" id="price-${p.index}">${euro(initial.price||0)}</div><p class="status" id="status-${p.index}">${available(p)>0?'● Available':'● Currently out of stock'}</p><button class="add" id="add-${p.index}" ${available(p)<=0?'disabled':''} onclick="add(${p.index})">＋ Add to cart</button></div></article>`;
   }).join('') : `<p class="emptyCategory">${productLoadError ? 'Our corals are temporarily unavailable. Please try again shortly.' : (searchTerm.trim()?`No corals found for “${safe(searchTerm.trim())}”. Try another search.`:`No ${safe(activeCategory==='All'?'':activeCategory+' ')}corals available right now. Check back soon!`)}</p>`;
-  shown.forEach(p=>{ if(p.items.some(it=>stockFor(p,it)>0)) document.querySelector(`#variant-${p.index}`).value=String(p.items.findIndex(it=>stockFor(p,it)>0)); });
   document.querySelectorAll('.categoryFilter').forEach(b=>b.classList.toggle('active',b.dataset.category===activeCategory));
 }
 function selectedItem(i) { const sel=document.querySelector(`#variant-${i}`); return products[i]?.items[Number(sel?.value||0)]; }
