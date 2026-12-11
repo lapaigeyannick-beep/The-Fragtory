@@ -12,21 +12,29 @@ const safe = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const stockFor = (p,it) => Math.max(0,Number(it?.stock)||0);
 const cartQuantity = (productId,itemId) => cart[`${productId}:${itemId}`]?.quantity || 0;
 function available(p) { return p.items.reduce((n,x)=>n+stockFor(p,x),0); }
-function openPhotoViewer(src,alt){
-  if(!src)return;
+let photoGallery=[],photoIndex=0;
+function showViewerPhoto(){
+  const viewer=document.querySelector('#photoViewer');if(!viewer||!photoGallery.length)return;
+  const image=viewer.querySelector('.photoViewerImage');
+  image.src=photoGallery[photoIndex];image.alt=viewer.dataset.alt||'Coral photo';
+  viewer.querySelector('.photoViewerCount').textContent=photoGallery.length>1?`${photoIndex+1} / ${photoGallery.length}`:'';
+  viewer.querySelector('.photoViewerPrev').hidden=photoGallery.length<2;
+  viewer.querySelector('.photoViewerNext').hidden=photoGallery.length<2;
+}
+function openPhotoViewer(images,alt,index=0){
+  photoGallery=(Array.isArray(images)?images:[images]).filter(Boolean);
+  if(!photoGallery.length)return;
+  photoIndex=Math.max(0,Math.min(index,photoGallery.length-1));
   let viewer=document.querySelector('#photoViewer');
   if(!viewer){
-    viewer=document.createElement('div');
-    viewer.id='photoViewer';
-    viewer.className='photoViewer';
-    viewer.innerHTML='<button class="photoViewerClose" type="button" aria-label="Close photo">×</button><img class="photoViewerImage" alt="">';
+    viewer=document.createElement('div');viewer.id='photoViewer';viewer.className='photoViewer';
+    viewer.innerHTML='<button class="photoViewerClose" type="button" aria-label="Close photo">×</button><button class="photoViewerNav photoViewerPrev" type="button" aria-label="Previous photo">‹</button><img class="photoViewerImage" alt=""><button class="photoViewerNav photoViewerNext" type="button" aria-label="Next photo">›</button><span class="photoViewerCount"></span>';
     document.body.appendChild(viewer);
     viewer.addEventListener('click',e=>{if(e.target===viewer||e.target.closest('.photoViewerClose'))viewer.classList.remove('open');});
+    viewer.querySelector('.photoViewerPrev').onclick=()=>{photoIndex=(photoIndex-1+photoGallery.length)%photoGallery.length;showViewerPhoto();};
+    viewer.querySelector('.photoViewerNext').onclick=()=>{photoIndex=(photoIndex+1)%photoGallery.length;showViewerPhoto();};
   }
-  const image=viewer.querySelector('.photoViewerImage');
-  image.src=src;
-  image.alt=alt||'Coral photo';
-  viewer.classList.add('open');
+  viewer.dataset.alt=alt||'Coral photo';showViewerPhoto();viewer.classList.add('open');
 }
 (function setupPhotoViewer(){
   const style=document.createElement('style');
@@ -35,7 +43,7 @@ function openPhotoViewer(src,alt){
   style.textContent += ".shopSearch{display:flex;align-items:center;gap:8px;margin:-4px 0 18px;padding:10px 14px;border:1px solid #28539b;border-radius:12px;background:#081329;box-shadow:0 0 16px #176dce22}.shopSearch[hidden]{display:none}.shopSearch input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit;padding:5px 2px}.shopSearch input:focus{outline:0}.shopSearch input::placeholder{color:#8e9bb8}.shopSearch .clearSearch{border:0;background:transparent;color:#9eafd0;font-size:25px;line-height:1;padding:0 5px}.shopSearch .clearSearch:hover{color:#fff}";
   document.querySelector('#products').addEventListener('click',e=>{
     const photo=e.target.closest('.productPhoto');
-    if(photo)openPhotoViewer(photo.currentSrc||photo.src,photo.alt);
+    if(photo){const p=products[Number(photo.dataset.product)],it=p?.items[Number(photo.dataset.item)];const images=(it?.images?.length?it.images:[it?.image]).filter(Boolean);openPhotoViewer(images,photo.alt);}
   });
 })();
 function renderProducts() {
@@ -50,7 +58,7 @@ function renderProducts() {
     const firstAvailable = Math.max(0,p.items.findIndex(it=>stockFor(p,it)>0));
     const options = p.items.map((it,j)=>`<option value="${j}" ${stockFor(p,it)<=0?'disabled':''}>${safe(it.label)} — ${euro(it.price)}${stockFor(p,it)<=0?' (sold out)':''}</option>`).join('');
     const initial = p.items[firstAvailable] || p.items[0] || {};
-    return `<article class="product"><img class="productPhoto" id="photo-${p.index}" src="${safe(initial.image||'assets/coral-mark.png')}" style="object-fit:${initial.imageFit === 'contain' ? 'contain' : 'cover'};object-position:${safe(initial.imagePosition||'center')}" alt="${safe(p.name)}"><div class="productInfo"><span class="productCategory">${safe(p.category)}</span><h3>${safe(p.name)}</h3><div class="desc">${safe(p.description||'')}</div><label class="variantLabel" for="variant-${p.index}">${p.mode==='wysiwyg'?'Choose specimen':'Choose size'}</label><select class="variantSelect" id="variant-${p.index}" onchange="updateProductCard(${p.index},this.value)" ${available(p)<=0?'disabled':''}>${options}</select><div class="price" id="price-${p.index}">${euro(initial.price||0)}</div><p class="status" id="status-${p.index}">${available(p)>0?'● Available':'● Currently out of stock'}</p><button class="add" id="add-${p.index}" ${available(p)<=0?'disabled':''} onclick="add(${p.index})">＋ Add to cart</button></div></article>`;
+    return `<article class="product"><img class="productPhoto" data-product="${p.index}" data-item="${firstAvailable}" id="photo-${p.index}" src="${safe((initial.images?.[0]||initial.image)||'assets/coral-mark.png')}" style="object-fit:${initial.imageFit === 'contain' ? 'contain' : 'cover'};object-position:${safe(initial.imagePosition||'center')}" alt="${safe(p.name)}"><div class="productInfo"><span class="productCategory">${safe(p.category)}</span><h3>${safe(p.name)}</h3><div class="desc">${safe(p.description||'')}</div><label class="variantLabel" for="variant-${p.index}">${p.mode==='wysiwyg'?'Choose specimen':'Choose size'}</label><select class="variantSelect" id="variant-${p.index}" onchange="updateProductCard(${p.index},this.value)" ${available(p)<=0?'disabled':''}>${options}</select><div class="price" id="price-${p.index}">${euro(initial.price||0)}</div><p class="status" id="status-${p.index}">${available(p)>0?'● Available':'● Currently out of stock'}</p><button class="add" id="add-${p.index}" ${available(p)<=0?'disabled':''} onclick="add(${p.index})">＋ Add to cart</button></div></article>`;
   }).join('') : `<p class="emptyCategory">${productLoadError ? 'Our corals are temporarily unavailable. Please try again shortly.' : (searchTerm.trim()?`No corals found for “${safe(searchTerm.trim())}”. Try another search.`:`No ${safe(activeCategory==='All'?'':activeCategory+' ')}corals available right now. Check back soon!`)}</p>`;
   shown.forEach(p=>{ if(p.items.some(it=>stockFor(p,it)>0)) document.querySelector(`#variant-${p.index}`).value=String(p.items.findIndex(it=>stockFor(p,it)>0)); });
   document.querySelectorAll('.categoryFilter').forEach(b=>b.classList.toggle('active',b.dataset.category===activeCategory));
@@ -58,7 +66,7 @@ function renderProducts() {
 function selectedItem(i) { const sel=document.querySelector(`#variant-${i}`); return products[i]?.items[Number(sel?.value||0)]; }
 function updateProductCard(i,j) {
   const p=products[i],it=p?.items[Number(j)]; if(!it)return;
-  const photo=document.querySelector(`#photo-${i}`);photo.src=it.image||'assets/coral-mark.png';photo.style.objectFit=it.imageFit==='contain'?'contain':'cover';photo.style.objectPosition=it.imagePosition||'center';
+  const photo=document.querySelector(`#photo-${i}`);photo.src=(it.images?.[0]||it.image)||'assets/coral-mark.png';photo.dataset.item=String(Number(j));photo.style.objectFit=it.imageFit==='contain'?'contain':'cover';photo.style.objectPosition=it.imagePosition||'center';
   document.querySelector(`#price-${i}`).textContent=euro(it.price);
   const inCart=cartQuantity(p.id,it.id),stock=stockFor(p,it);
   document.querySelector(`#add-${i}`).disabled=stock<=inCart;
