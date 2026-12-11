@@ -64,3 +64,13 @@ footer img { width:150px; height:114px; object-fit:contain; object-position:left
 .variantLabel{display:block;color:#9eabc5;font-size:12px;margin:12px 0 6px}.variantSelect{width:100%;padding:10px 12px;border-radius:8px;background:#0a1429;color:#edf4ff;border:1px solid #344565;font:inherit}.productPhoto{object-fit:cover}
 
 .order:disabled{opacity:.42;cursor:not-allowed}
+
+
+/* Large coral cards and multi-photo lightbox */
+.product img.productPhoto{height:260px;object-fit:cover}
+.photoViewer{gap:18px}
+.photoViewerNav{position:relative;z-index:1;flex:0 0 48px;width:48px;height:58px;border:1px solid #ffffff55;border-radius:14px;background:#ffffff18;color:#fff;font-size:42px;line-height:1;cursor:pointer}
+.photoViewerNav:hover{background:#ffffff30}
+.photoViewerNav[hidden]{display:none}
+.photoViewerCount{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 5px #000}
+@media(max-width:760px){.product img.productPhoto{height:210px}.photoViewer{padding:5vh 3vw;gap:8px}.photoViewerNav{flex-basis:36px;width:36px;height:46px;font-size:32px}.photoViewerImage{max-width:calc(100vw - 100px);max-height:86vh}}
