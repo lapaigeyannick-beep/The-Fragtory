@@ -6,7 +6,7 @@ const translations = {
     our:'Our',viewAll:'View all products',filterCategories:'Filter coral categories',allCorals:'All Corals',softCorals:'Soft Corals',
     shoppingCart:'Shopping Cart',viewCart:'View Cart',orderViaWhatsApp:'Order via WhatsApp',aboutLead:'Let’s grow something amazing together...',
     aboutSince:'Growing corals since 2011.',aboutStory:'Driven by a love for corals, a passion for reef keeping, and the joy of sharing it all with fellow enthusiasts.',
-    footerLine:'Corals · Frags · Passion',followUs:'Follow The Fragtory',close:'Close',total:'Total',
+    footerLine:'Corals · Frags · Passion',each:'each',followUs:'Follow The Fragtory',close:'Close',total:'Total',
     yourName:'Your name *',yourNamePlaceholder:'Your name',emailOptional:'Email address (optional)',emailPlaceholder:'name@email.com',
     phoneOptional:'Phone number (optional)',phonePlaceholder:'Your phone number',messageOptional:'Message (optional)',
     messagePlaceholder:'Any questions or remarks?',orderViaEmail:'Order via email',
@@ -29,7 +29,7 @@ const translations = {
     our:'Onze',viewAll:'Bekijk alle koralen',filterCategories:'Filter op koraalcategorie',allCorals:'Alle koralen',softCorals:'Softkoralen',
     shoppingCart:'Winkelmandje',viewCart:'Bekijk winkelmandje',orderViaWhatsApp:'Bestellen via WhatsApp',aboutLead:'Laten we samen iets moois laten groeien...',
     aboutSince:'Koralen kweken sinds 2011.',aboutStory:'Gedreven door onze liefde voor koralen, passie voor het houden van een rifaquarium en het plezier om die passie te delen met andere liefhebbers.',
-    footerLine:'Koralen · Frags · Passie',followUs:'Volg The Fragtory',close:'Sluiten',total:'Totaal',
+    footerLine:'Koralen · Frags · Passie',each:'per stuk',followUs:'Volg The Fragtory',close:'Sluiten',total:'Totaal',
     yourName:'Je naam *',yourNamePlaceholder:'Je naam',emailOptional:'E-mailadres (optioneel)',emailPlaceholder:'naam@email.com',
     phoneOptional:'Telefoonnummer (optioneel)',phonePlaceholder:'Je telefoonnummer',messageOptional:'Bericht (optioneel)',
     messagePlaceholder:'Vragen of opmerkingen?',orderViaEmail:'Bestellen via e-mail',
@@ -54,6 +54,8 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = tr(el.dataset.i18nPlaceholder); });
   document.querySelectorAll('[data-i18n-aria-label]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.i18nAriaLabel)); });
+  const searchInput = document.querySelector('#coralSearchInput');
+  if (searchInput) { searchInput.placeholder = tr('searchPlaceholder'); searchInput.setAttribute('aria-label', tr('search')); }
   document.querySelectorAll('[data-language]').forEach(el => {
     const active = el.dataset.language === language;
     el.classList.toggle('active', active);
@@ -74,7 +76,7 @@ const fallbackProducts = [
 const cart = {};
 let activeCategory = 'All';
 let searchTerm = '';
-const euro = n => new Intl.NumberFormat('en-BE',{style:'currency',currency:'EUR'}).format(Number(n)||0);
+const euro = n => new Intl.NumberFormat(language==='nl'?'nl-BE':'en-BE',{style:'currency',currency:'EUR'}).format(Number(n)||0);
 const safe = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stockFor = (p,it) => Math.max(0,Number(it?.stock)||0);
 const cartQuantity = (productId,itemId) => cart[`${productId}:${itemId}`]?.quantity || 0;
@@ -126,7 +128,7 @@ function renderProducts() {
     const firstAvailable = Math.max(0,largeAvailable>=0?largeAvailable:p.items.findIndex(it=>stockFor(p,it)>0));
     const options = p.items.map((it,j)=>`<option value="${j}" ${j===firstAvailable?'selected':''} ${stockFor(p,it)<=0?'disabled':''}>${safe(it.label)} — ${euro(it.price)}${stockFor(p,it)<=0?tr('soldOut'):''}</option>`).join('');
     const initial = p.items[firstAvailable] || p.items[0] || {};
-    return `<article class="product"><img class="productPhoto" data-product="${p.index}" data-item="${firstAvailable}" id="photo-${p.index}" src="${safe((initial.images?.[0]||initial.image)||'assets/coral-mark.png')}" style="object-fit:${initial.imageFit === 'contain' ? 'contain' : 'cover'};object-position:${safe(initial.imagePosition||'center')}" alt="${safe(p.name)}"><div class="productInfo"><span class="productCategory">${safe(p.category)}</span><h3>${safe(p.name)}</h3><div class="desc">${safe(p.description||'')}</div><label class="variantLabel" for="variant-${p.index}">${p.mode==='wysiwyg'?tr('chooseSpecimen'):tr('chooseSize')}</label><select class="variantSelect" id="variant-${p.index}" onchange="updateProductCard(${p.index},this.value)" ${available(p)<=0?'disabled':''}>${options}</select><div class="price" id="price-${p.index}">${euro(initial.price||0)}</div><p class="status" id="status-${p.index}">${available(p)>0?tr('available'):tr('outOfStock')}</p><button class="add" id="add-${p.index}" ${available(p)<=0?'disabled':''} onclick="add(${p.index})">＋ Add to cart</button></div></article>`;
+    return `<article class="product"><img class="productPhoto" data-product="${p.index}" data-item="${firstAvailable}" id="photo-${p.index}" src="${safe((initial.images?.[0]||initial.image)||'assets/coral-mark.png')}" style="object-fit:${initial.imageFit === 'contain' ? 'contain' : 'cover'};object-position:${safe(initial.imagePosition||'center')}" alt="${safe(p.name)}"><div class="productInfo"><span class="productCategory">${safe(p.category)}</span><h3>${safe(p.name)}</h3><div class="desc">${safe(p.description||'')}</div><label class="variantLabel" for="variant-${p.index}">${p.mode==='wysiwyg'?tr('chooseSpecimen'):tr('chooseSize')}</label><select class="variantSelect" id="variant-${p.index}" onchange="updateProductCard(${p.index},this.value)" ${available(p)<=0?'disabled':''}>${options}</select><div class="price" id="price-${p.index}">${euro(initial.price||0)}</div><p class="status" id="status-${p.index}">${available(p)>0?tr('available'):tr('outOfStock')}</p><button class="add" id="add-${p.index}" ${available(p)<=0?'disabled':''} onclick="add(${p.index})">${tr('addToCart')}</button></div></article>`;
   }).join('') : `<p class="emptyCategory">${productLoadError ? tr('temporarilyUnavailable') : (searchTerm.trim()?`${tr('noCorals')} “${safe(searchTerm.trim())}”. ${language==='nl'?'Probeer een andere zoekopdracht.':'Try another search.'}`:`${activeCategory==='All'?'':safe(activeCategory)+' '}${tr('noCategory')}`)}</p>`;
   document.querySelectorAll('.categoryFilter').forEach(b=>b.classList.toggle('active',b.dataset.category===activeCategory));
 }
@@ -137,7 +139,7 @@ function updateProductCard(i,j) {
   document.querySelector(`#price-${i}`).textContent=euro(it.price);
   const inCart=cartQuantity(p.id,it.id),stock=stockFor(p,it);
   document.querySelector(`#add-${i}`).disabled=stock<=inCart;
-  document.querySelector(`#status-${i}`).textContent=stock<=0?'● Currently out of stock':stock<=inCart?'● Maximum available quantity in cart':'● Available';
+  document.querySelector(`#status-${i}`).textContent=stock<=0?tr('outOfStock'):stock<=inCart?tr('maxInCart'):tr('available');
 }
 document.querySelectorAll('.categoryFilter').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.category;renderProducts()}));
 
@@ -189,7 +191,7 @@ function change(key,delta) {
 function renderCart() {
   const entries=Object.entries(cart),count=entries.reduce((s,[,x])=>s+x.quantity,0),total=entries.reduce((s,[,x])=>s+x.price*x.quantity,0);
   document.querySelector('#count').textContent=count;document.querySelector('#total').textContent=euro(total);document.querySelector('#cartSummary').textContent=`${count} ${tr('items')} · ${euro(total)}`;
-  document.querySelector('#cartLines').innerHTML=entries.length?entries.map(([key,x])=>`<div class="cartLine"><div><b>${safe(x.name)} — ${safe(x.label)}</b><br><small>${euro(x.price)} each</small></div><div class="qty"><button aria-label="${tr('removeOne')}" onclick="change('${safe(key)}',-1)">−</button>${x.quantity}<button aria-label="${tr('addOne')}" onclick="change('${safe(key)}',1)">+</button></div></div>`).join(''):'<p style="color:#aab4ca">Your shopping cart is empty.</p>';
+  document.querySelector('#cartLines').innerHTML=entries.length?entries.map(([key,x])=>`<div class="cartLine"><div><b>${safe(x.name)} — ${safe(x.label)}</b><br><small>${euro(x.price)} ${tr('each')}</small></div><div class="qty"><button aria-label="${tr('removeOne')}" onclick="change('${safe(key)}',-1)">−</button>${x.quantity}<button aria-label="${tr('addOne')}" onclick="change('${safe(key)}',1)">+</button></div></div>`).join(''):`<p style="color:#aab4ca">${tr('emptyCart')}</p>`;
 }
 function openCart(){document.querySelector('#drawer').classList.add('open');document.querySelector('#shade').classList.add('open');}
 function closeCart(){document.querySelector('#drawer').classList.remove('open');document.querySelector('#shade').classList.remove('open');}
