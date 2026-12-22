@@ -1,3 +1,70 @@
+
+const translations = {
+  en: {
+    navHome:'Home',navShop:'Shop',navAbout:'About Us',navContact:'Contact',search:'Search',cart:'Shopping cart',
+    heroLine:'for your',reefTank:'Reef Tank',tagline:'Grow your reef, one frag at a time...',shopNow:'Shop now',
+    our:'Our',viewAll:'View all products',filterCategories:'Filter coral categories',allCorals:'All Corals',softCorals:'Soft Corals',
+    shoppingCart:'Shopping Cart',viewCart:'View Cart',orderViaWhatsApp:'Order via WhatsApp',aboutLead:'Let’s grow something amazing together...',
+    aboutSince:'Growing corals since 2011.',aboutStory:'Driven by a love for corals, a passion for reef keeping, and the joy of sharing it all with fellow enthusiasts.',
+    footerLine:'Corals · Frags · Passion',followUs:'Follow The Fragtory',close:'Close',total:'Total',
+    yourName:'Your name *',yourNamePlaceholder:'Your name',emailOptional:'Email address (optional)',emailPlaceholder:'name@email.com',
+    phoneOptional:'Phone number (optional)',phonePlaceholder:'Your phone number',messageOptional:'Message (optional)',
+    messagePlaceholder:'Any questions or remarks?',orderViaEmail:'Order via email',
+    orderDisclaimer:'Your order is an enquiry, not a confirmed reservation. We will personally confirm availability, pickup/delivery arrangements and payment. Stock is only adjusted after we confirm the order.',
+    available:tr('available'),outOfStock:tr('outOfStock'),maxInCart:tr('maxInCart'),
+    chooseSpecimen:'Choose specimen',chooseSize:'Choose size',soldOut:' (sold out)',addToCart:'${tr('addToCart')}',
+    searchPlaceholder:'Search corals by name, category or description...',noCorals:'No corals found for',noCategory:'No corals available right now. Check back soon!',
+    temporarilyUnavailable:'Our corals are temporarily unavailable. Please try again shortly.',
+    emptyCart:tr('emptyCart'),items:'items',removeOne:'Remove one',addOne:'Add one',
+    orderGreeting:'Hello The Fragtory,',orderIntro:'I would like to enquire about the following order:',customerDetails:'Customer details',
+    notProvided:'Not provided',none:'None',pleaseConfirm:'Please confirm availability and let me know the next steps.',
+    enquiryNote:'This is an order enquiry, not a confirmed reservation.',thankYou:'Thank you!',
+    alertEmpty:'Your shopping cart is empty.',enterName:'Please enter your name.',validEmail:'Please enter a valid email address.',
+    stockChanged:'The available stock for',stockChangedEnd:'has changed. Your cart has been updated. Please check it before ordering.',
+    stockCheckFailed:'We could not check the latest stock. Please try again in a moment.'
+  },
+  nl: {
+    navHome:'Home',navShop:'Winkel',navAbout:'Over ons',navContact:'Contact',search:'Zoeken',cart:'Winkelmandje',
+    heroLine:'voor jouw',reefTank:'Rifaquarium',tagline:'Laat je rif groeien, frag voor frag...',shopNow:'Bekijk de koralen',
+    our:'Onze',viewAll:'Bekijk alle koralen',filterCategories:'Filter op koraalcategorie',allCorals:'Alle koralen',softCorals:'Softkoralen',
+    shoppingCart:'Winkelmandje',viewCart:'Bekijk winkelmandje',orderViaWhatsApp:'Bestellen via WhatsApp',aboutLead:'Laten we samen iets moois laten groeien...',
+    aboutSince:'Koralen kweken sinds 2011.',aboutStory:'Gedreven door onze liefde voor koralen, passie voor het houden van een rifaquarium en het plezier om die passie te delen met andere liefhebbers.',
+    footerLine:'Koralen · Frags · Passie',followUs:'Volg The Fragtory',close:'Sluiten',total:'Totaal',
+    yourName:'Je naam *',yourNamePlaceholder:'Je naam',emailOptional:'E-mailadres (optioneel)',emailPlaceholder:'naam@email.com',
+    phoneOptional:'Telefoonnummer (optioneel)',phonePlaceholder:'Je telefoonnummer',messageOptional:'Bericht (optioneel)',
+    messagePlaceholder:'Vragen of opmerkingen?',orderViaEmail:'Bestellen via e-mail',
+    orderDisclaimer:'Je bestelling is een aanvraag en is pas definitief na onze persoonlijke bevestiging. We bevestigen eerst de beschikbaarheid, afhaling of levering en betaling. De voorraad wordt pas aangepast nadat we de bestelling hebben bevestigd.',
+    available:'● Beschikbaar',outOfStock:'● Momenteel uitverkocht',maxInCart:'● Maximale beschikbare hoeveelheid zit in je winkelmandje',
+    chooseSpecimen:'Kies een exemplaar',chooseSize:'Kies een formaat',soldOut:' (uitverkocht)',addToCart:'＋ In winkelmandje',
+    searchPlaceholder:'Zoek koralen op naam, categorie of beschrijving...',noCorals:'Geen koralen gevonden voor',noCategory:'Momenteel zijn er geen koralen beschikbaar. Kom binnenkort nog eens kijken!',
+    temporarilyUnavailable:'Onze koralen zijn tijdelijk niet beschikbaar. Probeer het straks opnieuw.',
+    emptyCart:'Je winkelmandje is leeg.',items:'artikelen',removeOne:'Eén verwijderen',addOne:'Eén toevoegen',
+    orderGreeting:'Hallo The Fragtory,',orderIntro:'Ik wil graag informeren naar de volgende bestelling:',customerDetails:'Klantgegevens',
+    notProvided:'Niet opgegeven',none:'Geen',pleaseConfirm:'Gelieve de beschikbaarheid te bevestigen en mij te laten weten wat de volgende stappen zijn.',
+    enquiryNote:'Dit is een bestelaanvraag en nog geen bevestigde bestelling.',thankYou:'Bedankt!',
+    alertEmpty:'Je winkelmandje is leeg.',enterName:'Vul je naam in.',validEmail:'Vul een geldig e-mailadres in.',
+    stockChanged:'De beschikbare voorraad van',stockChangedEnd:'is gewijzigd. Je winkelmandje is aangepast. Controleer het voordat je bestelt.',
+    stockCheckFailed:'We konden de actuele voorraad niet controleren. Probeer het zo meteen opnieuw.'
+  }
+};
+let language = localStorage.getItem('fragtory-language') === 'nl' ? 'nl' : 'en';
+function tr(key) { return translations[language][key] || translations.en[key] || key; }
+function applyLanguage() {
+  document.documentElement.lang = language;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = tr(el.dataset.i18nPlaceholder); });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.i18nAriaLabel)); });
+  document.querySelectorAll('[data-language]').forEach(el => {
+    const active = el.dataset.language === language;
+    el.classList.toggle('active', active);
+    el.setAttribute('aria-pressed', String(active));
+  });
+  const title = 'The Fragtory — ' + (language === 'nl' ? 'Koralen · Frags · Passie' : 'Corals · Frags · Passion');
+  document.title = title;
+  renderProducts();
+  renderCart();
+}
+
 let products = [];
 let productLoadError = false;
 const fallbackProducts = [
@@ -57,10 +124,10 @@ function renderProducts() {
   document.querySelector('#products').innerHTML = shown.length ? shown.map(p=>{
     const largeAvailable = p.items.findIndex(it=>String(it.label||'').trim().toLowerCase()==='large' && stockFor(p,it)>0);
     const firstAvailable = Math.max(0,largeAvailable>=0?largeAvailable:p.items.findIndex(it=>stockFor(p,it)>0));
-    const options = p.items.map((it,j)=>`<option value="${j}" ${j===firstAvailable?'selected':''} ${stockFor(p,it)<=0?'disabled':''}>${safe(it.label)} — ${euro(it.price)}${stockFor(p,it)<=0?' (sold out)':''}</option>`).join('');
+    const options = p.items.map((it,j)=>`<option value="${j}" ${j===firstAvailable?'selected':''} ${stockFor(p,it)<=0?'disabled':''}>${safe(it.label)} — ${euro(it.price)}${stockFor(p,it)<=0?tr('soldOut'):''}</option>`).join('');
     const initial = p.items[firstAvailable] || p.items[0] || {};
-    return `<article class="product"><img class="productPhoto" data-product="${p.index}" data-item="${firstAvailable}" id="photo-${p.index}" src="${safe((initial.images?.[0]||initial.image)||'assets/coral-mark.png')}" style="object-fit:${initial.imageFit === 'contain' ? 'contain' : 'cover'};object-position:${safe(initial.imagePosition||'center')}" alt="${safe(p.name)}"><div class="productInfo"><span class="productCategory">${safe(p.category)}</span><h3>${safe(p.name)}</h3><div class="desc">${safe(p.description||'')}</div><label class="variantLabel" for="variant-${p.index}">${p.mode==='wysiwyg'?'Choose specimen':'Choose size'}</label><select class="variantSelect" id="variant-${p.index}" onchange="updateProductCard(${p.index},this.value)" ${available(p)<=0?'disabled':''}>${options}</select><div class="price" id="price-${p.index}">${euro(initial.price||0)}</div><p class="status" id="status-${p.index}">${available(p)>0?'● Available':'● Currently out of stock'}</p><button class="add" id="add-${p.index}" ${available(p)<=0?'disabled':''} onclick="add(${p.index})">＋ Add to cart</button></div></article>`;
-  }).join('') : `<p class="emptyCategory">${productLoadError ? 'Our corals are temporarily unavailable. Please try again shortly.' : (searchTerm.trim()?`No corals found for “${safe(searchTerm.trim())}”. Try another search.`:`No ${safe(activeCategory==='All'?'':activeCategory+' ')}corals available right now. Check back soon!`)}</p>`;
+    return `<article class="product"><img class="productPhoto" data-product="${p.index}" data-item="${firstAvailable}" id="photo-${p.index}" src="${safe((initial.images?.[0]||initial.image)||'assets/coral-mark.png')}" style="object-fit:${initial.imageFit === 'contain' ? 'contain' : 'cover'};object-position:${safe(initial.imagePosition||'center')}" alt="${safe(p.name)}"><div class="productInfo"><span class="productCategory">${safe(p.category)}</span><h3>${safe(p.name)}</h3><div class="desc">${safe(p.description||'')}</div><label class="variantLabel" for="variant-${p.index}">${p.mode==='wysiwyg'?tr('chooseSpecimen'):tr('chooseSize')}</label><select class="variantSelect" id="variant-${p.index}" onchange="updateProductCard(${p.index},this.value)" ${available(p)<=0?'disabled':''}>${options}</select><div class="price" id="price-${p.index}">${euro(initial.price||0)}</div><p class="status" id="status-${p.index}">${available(p)>0?tr('available'):tr('outOfStock')}</p><button class="add" id="add-${p.index}" ${available(p)<=0?'disabled':''} onclick="add(${p.index})">＋ Add to cart</button></div></article>`;
+  }).join('') : `<p class="emptyCategory">${productLoadError ? tr('temporarilyUnavailable') : (searchTerm.trim()?`${tr('noCorals')} “${safe(searchTerm.trim())}”. ${language==='nl'?'Probeer een andere zoekopdracht.':'Try another search.'}`:`${activeCategory==='All'?'':safe(activeCategory)+' '}${tr('noCategory')}`)}</p>`;
   document.querySelectorAll('.categoryFilter').forEach(b=>b.classList.toggle('active',b.dataset.category===activeCategory));
 }
 function selectedItem(i) { const sel=document.querySelector(`#variant-${i}`); return products[i]?.items[Number(sel?.value||0)]; }
@@ -82,7 +149,7 @@ document.querySelectorAll('.categoryFilter').forEach(b=>b.addEventListener('clic
   const panel=document.createElement('div');
   panel.className='shopSearch';
   panel.hidden=true;
-  panel.innerHTML='<input type="search" id="coralSearchInput" placeholder="Search corals by name, category or description..." aria-label="Search corals"><button type="button" class="clearSearch" aria-label="Clear search">×</button>';
+  panel.innerHTML='<input type="search" id="coralSearchInput" placeholder="'+tr('searchPlaceholder')+'" aria-label="'+tr('search')+'"><button type="button" class="clearSearch" aria-label="'+(language==='nl'?'Wissen':'Clear search')+'">×</button>';
   shop.insertBefore(panel,filters);
   const input=panel.querySelector('input');
   const clear=panel.querySelector('.clearSearch');
@@ -121,8 +188,8 @@ function change(key,delta) {
 }
 function renderCart() {
   const entries=Object.entries(cart),count=entries.reduce((s,[,x])=>s+x.quantity,0),total=entries.reduce((s,[,x])=>s+x.price*x.quantity,0);
-  document.querySelector('#count').textContent=count;document.querySelector('#total').textContent=euro(total);document.querySelector('#cartSummary').textContent=`${count} items · ${euro(total)}`;
-  document.querySelector('#cartLines').innerHTML=entries.length?entries.map(([key,x])=>`<div class="cartLine"><div><b>${safe(x.name)} — ${safe(x.label)}</b><br><small>${euro(x.price)} each</small></div><div class="qty"><button aria-label="Remove one" onclick="change('${safe(key)}',-1)">−</button>${x.quantity}<button aria-label="Add one" onclick="change('${safe(key)}',1)">+</button></div></div>`).join(''):'<p style="color:#aab4ca">Your shopping cart is empty.</p>';
+  document.querySelector('#count').textContent=count;document.querySelector('#total').textContent=euro(total);document.querySelector('#cartSummary').textContent=`${count} ${tr('items')} · ${euro(total)}`;
+  document.querySelector('#cartLines').innerHTML=entries.length?entries.map(([key,x])=>`<div class="cartLine"><div><b>${safe(x.name)} — ${safe(x.label)}</b><br><small>${euro(x.price)} each</small></div><div class="qty"><button aria-label="${tr('removeOne')}" onclick="change('${safe(key)}',-1)">−</button>${x.quantity}<button aria-label="${tr('addOne')}" onclick="change('${safe(key)}',1)">+</button></div></div>`).join(''):'<p style="color:#aab4ca">Your shopping cart is empty.</p>';
 }
 function openCart(){document.querySelector('#drawer').classList.add('open');document.querySelector('#shade').classList.add('open');}
 function closeCart(){document.querySelector('#drawer').classList.remove('open');document.querySelector('#shade').classList.remove('open');}
@@ -132,14 +199,14 @@ function orderText(){
   const email=document.querySelector('#customerEmail').value.trim();
   const phone=document.querySelector('#customerPhone').value.trim();
   const note=document.querySelector('#customerNote').value.trim();
-  return `Hello The Fragtory,\n\nI would like to enquire about the following order:\n${lines.join('\n')}\n\nTotal: ${euro(total)}\n\nCustomer details\nName: ${name}\nE-mail: ${email||'Not provided'}\nPhone: ${phone||'Not provided'}\nMessage: ${note||'None'}\n\nPlease confirm availability and let me know the next steps. This is an order enquiry, not a confirmed reservation.\nThank you!`;
+  return language==='nl' ? `${tr('orderGreeting')}\n\n${tr('orderIntro')}\n${lines.join('\n')}\n\nTotaal: ${euro(total)}\n\n${tr('customerDetails')}\nNaam: ${name}\nE-mail: ${email||tr('notProvided')}\nTelefoon: ${phone||tr('notProvided')}\nBericht: ${note||tr('none')}\n\n${tr('pleaseConfirm')} ${tr('enquiryNote')}\n${tr('thankYou')}` : `${tr('orderGreeting')}\n\n${tr('orderIntro')}\n${lines.join('\n')}\n\nTotal: ${euro(total)}\n\n${tr('customerDetails')}\nName: ${name}\nE-mail: ${email||tr('notProvided')}\nPhone: ${phone||tr('notProvided')}\nMessage: ${note||tr('none')}\n\n${tr('pleaseConfirm')} ${tr('enquiryNote')}\n${tr('thankYou')}`;
 }
 function validateCustomer(){
-  if(!Object.keys(cart).length){alert('Your shopping cart is empty.');return false;}
+  if(!Object.keys(cart).length){alert(tr('alertEmpty'));return false;}
   const name=document.querySelector('#customerName').value.trim();
   const email=document.querySelector('#customerEmail').value.trim();
-  if(!name){alert('Please enter your name.');document.querySelector('#customerName').focus();return false;}
-  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert('Please enter a valid email address.');document.querySelector('#customerEmail').focus();return false;}
+  if(!name){alert(tr('enterName'));document.querySelector('#customerName').focus();return false;}
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert(tr('validEmail'));document.querySelector('#customerEmail').focus();return false;}
   return true;
 }
 async function verifyLatestStock(){
@@ -155,13 +222,13 @@ async function verifyLatestStock(){
         products=latest;renderProducts();
         if(stock===0)delete cart[key];else line.quantity=stock;
         renderCart();
-        alert(`The available stock for ${line.name} (${line.label}) has changed. Your cart has been updated. Please check it before ordering.`);
+        alert(`${tr('stockChanged')} ${line.name} (${line.label}) ${tr('stockChangedEnd')}`);
         return false;
       }
     }
     products=latest;
     return true;
-  }catch(error){alert('We could not check the latest stock. Please try again in a moment.');return false;}
+  }catch(error){alert(tr('stockCheckFailed'));return false;}
 }
 document.querySelector('#openCart').onclick=openCart;document.querySelector('#viewCart').onclick=openCart;
 document.querySelector('#whatsappBar').onclick=()=>{openCart();if(Object.keys(cart).length)document.querySelector('#whatsapp').focus();};
@@ -169,4 +236,11 @@ document.querySelector('#closeCart').onclick=closeCart;document.querySelector('#
 document.querySelector('#whatsapp').onclick=async()=>{if(!validateCustomer())return;if(!await verifyLatestStock())return;location.href='https://wa.me/32494370324?text='+encodeURIComponent(orderText());};
 document.querySelector('#email').onclick=async()=>{if(!validateCustomer())return;if(!await verifyLatestStock())return;location.href='https://mail.google.com/mail/?view=cm&fs=1&to=thefragtory@gmail.com&su='+encodeURIComponent('Order enquiry — The Fragtory')+'&body='+encodeURIComponent(orderText());};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();document.querySelector('#photoViewer')?.classList.remove('open');}});
+document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => {
+  language = button.dataset.language === 'nl' ? 'nl' : 'en';
+  localStorage.setItem('fragtory-language', language);
+  applyLanguage();
+}));
+applyLanguage();
+
 (async()=>{try{const r=await fetch('/api/products',{cache:'no-store'});if(!r.ok)throw Error('Products API unavailable');const data=await r.json();products=Array.isArray(data)?data:[];}catch{const localPreview=location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';products=localPreview?fallbackProducts:[];productLoadError=!localPreview;}renderProducts();renderCart();})();
