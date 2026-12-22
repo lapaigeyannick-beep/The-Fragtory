@@ -242,7 +242,7 @@ document.querySelector('#openCart').onclick=openCart;document.querySelector('#vi
 document.querySelector('#whatsappBar').onclick=()=>{openCart();if(Object.keys(cart).length)document.querySelector('#whatsapp').focus();};
 document.querySelector('#closeCart').onclick=closeCart;document.querySelector('#shade').onclick=closeCart;
 document.querySelector('#whatsapp').onclick=async()=>{if(!validateCustomer())return;if(!await verifyLatestStock())return;location.href='https://wa.me/32494370324?text='+encodeURIComponent(orderText());};
-document.querySelector('#email').onclick=async()=>{if(!validateCustomer())return;if(!await verifyLatestStock())return;location.href='https://mail.google.com/mail/?view=cm&fs=1&to=thefragtory@gmail.com&su='+encodeURIComponent('Order enquiry — The Fragtory')+'&body='+encodeURIComponent(orderText());};
+document.querySelector('#email').onclick=async()=>{if(!validateCustomer())return;if(!await verifyLatestStock())return;location.href='https://mail.google.com/mail/?view=cm&fs=1&to=thefragtory@gmail.com&su='+encodeURIComponent(language==='nl'?'Bestelaanvraag — The Fragtory':'Order enquiry — The Fragtory')+'&body='+encodeURIComponent(orderText());};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();document.querySelector('#photoViewer')?.classList.remove('open');}});
 document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => {
   language = button.dataset.language === 'nl' ? 'nl' : 'en';
