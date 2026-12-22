@@ -6,7 +6,7 @@ const translations = {
     our:'Our',viewAll:'View all products',filterCategories:'Filter coral categories',allCorals:'All Corals',softCorals:'Soft Corals',
     shoppingCart:'Shopping Cart',viewCart:'View Cart',orderViaWhatsApp:'Order via WhatsApp',aboutLead:'Let’s grow something amazing together...',
     aboutSince:'Growing corals since 2011.',aboutStory:'Driven by a love for corals, a passion for reef keeping, and the joy of sharing it all with fellow enthusiasts.',
-    footerLine:'Corals · Frags · Passion',each:'each',followUs:'Follow The Fragtory',close:'Close',total:'Total',
+    footerLine:'Corals · Frags · Passion',each:'each',followUs:'Follow The Fragtory',close:'Close',closePhoto:'Close photo',previousPhoto:'Previous photo',nextPhoto:'Next photo',coralPhoto:'Coral photo',clearSearch:'Clear search',total:'Total',
     yourName:'Your name *',yourNamePlaceholder:'Your name',emailOptional:'Email address (optional)',emailPlaceholder:'name@email.com',
     phoneOptional:'Phone number (optional)',phonePlaceholder:'Your phone number',messageOptional:'Message (optional)',
     messagePlaceholder:'Any questions or remarks?',orderViaEmail:'Order via email',
@@ -29,7 +29,7 @@ const translations = {
     our:'Onze',viewAll:'Bekijk alle koralen',filterCategories:'Filter op koraalcategorie',allCorals:'Alle koralen',softCorals:'Softkoralen',
     shoppingCart:'Winkelmandje',viewCart:'Bekijk winkelmandje',orderViaWhatsApp:'Bestellen via WhatsApp',aboutLead:'Laten we samen iets moois laten groeien...',
     aboutSince:'Koralen kweken sinds 2011.',aboutStory:'Gedreven door onze liefde voor koralen, passie voor het houden van een rifaquarium en het plezier om die passie te delen met andere liefhebbers.',
-    footerLine:'Koralen · Frags · Passie',each:'per stuk',followUs:'Volg The Fragtory',close:'Sluiten',total:'Totaal',
+    footerLine:'Koralen · Frags · Passie',each:'per stuk',followUs:'Volg The Fragtory',close:'Sluiten',closePhoto:'Foto sluiten',previousPhoto:'Vorige foto',nextPhoto:'Volgende foto',coralPhoto:'Koraalfoto',clearSearch:'Wissen',total:'Totaal',
     yourName:'Je naam *',yourNamePlaceholder:'Je naam',emailOptional:'E-mailadres (optioneel)',emailPlaceholder:'naam@email.com',
     phoneOptional:'Telefoonnummer (optioneel)',phonePlaceholder:'Je telefoonnummer',messageOptional:'Bericht (optioneel)',
     messagePlaceholder:'Vragen of opmerkingen?',orderViaEmail:'Bestellen via e-mail',
@@ -47,7 +47,8 @@ const translations = {
     stockCheckFailed:'We konden de actuele voorraad niet controleren. Probeer het zo meteen opnieuw.'
   }
 };
-let language = localStorage.getItem('fragtory-language') === 'nl' ? 'nl' : 'en';
+const savedLanguage = localStorage.getItem('fragtory-language');
+let language = savedLanguage === 'nl' || savedLanguage === 'en' ? savedLanguage : ((navigator.language || 'en').toLowerCase().startsWith('nl') ? 'nl' : 'en');
 function tr(key) { return translations[language][key] || translations.en[key] || key; }
 function applyLanguage() {
   document.documentElement.lang = language;
@@ -57,6 +58,10 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n-aria-label]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.i18nAriaLabel)); });
   const searchInput = document.querySelector('#coralSearchInput');
   if (searchInput) { searchInput.placeholder = tr('searchPlaceholder'); searchInput.setAttribute('aria-label', tr('search')); }
+  const clearSearch = document.querySelector('.clearSearch');
+  if (clearSearch) clearSearch.setAttribute('aria-label', tr('clearSearch'));
+  const viewer = document.querySelector('#photoViewer');
+  if (viewer) { viewer.querySelector('.photoViewerClose')?.setAttribute('aria-label', tr('closePhoto')); viewer.querySelector('.photoViewerPrev')?.setAttribute('aria-label', tr('previousPhoto')); viewer.querySelector('.photoViewerNext')?.setAttribute('aria-label', tr('nextPhoto')); }
   document.querySelectorAll('[data-language]').forEach(el => {
     const active = el.dataset.language === language;
     el.classList.toggle('active', active);
@@ -86,7 +91,7 @@ let photoGallery=[],photoIndex=0;
 function showViewerPhoto(){
   const viewer=document.querySelector('#photoViewer');if(!viewer||!photoGallery.length)return;
   const image=viewer.querySelector('.photoViewerImage');
-  image.src=photoGallery[photoIndex];image.alt=viewer.dataset.alt||'Coral photo';
+  image.src=photoGallery[photoIndex];image.alt=viewer.dataset.alt||tr('coralPhoto');
   viewer.querySelector('.photoViewerCount').textContent=photoGallery.length>1?`${photoIndex+1} / ${photoGallery.length}`:'';
   viewer.querySelector('.photoViewerPrev').hidden=photoGallery.length<2;
   viewer.querySelector('.photoViewerNext').hidden=photoGallery.length<2;
@@ -98,7 +103,7 @@ function openPhotoViewer(images,alt,index=0){
   let viewer=document.querySelector('#photoViewer');
   if(!viewer){
     viewer=document.createElement('div');viewer.id='photoViewer';viewer.className='photoViewer';
-    viewer.innerHTML='<button class="photoViewerClose" type="button" aria-label="Close photo">×</button><button class="photoViewerNav photoViewerPrev" type="button" aria-label="Previous photo">‹</button><img class="photoViewerImage" alt=""><button class="photoViewerNav photoViewerNext" type="button" aria-label="Next photo">›</button><span class="photoViewerCount"></span>';
+    viewer.innerHTML='<button class="photoViewerClose" type="button" aria-label="'+tr('closePhoto')+'">×</button><button class="photoViewerNav photoViewerPrev" type="button" aria-label="'+tr('previousPhoto')+'">‹</button><img class="photoViewerImage" alt=""><button class="photoViewerNav photoViewerNext" type="button" aria-label="'+tr('nextPhoto')+'">›</button><span class="photoViewerCount"></span>';
     document.body.appendChild(viewer);
     viewer.addEventListener('click',e=>{if(e.target===viewer||e.target.closest('.photoViewerClose'))viewer.classList.remove('open');});
     viewer.querySelector('.photoViewerPrev').onclick=()=>{photoIndex=(photoIndex-1+photoGallery.length)%photoGallery.length;showViewerPhoto();};
@@ -152,7 +157,7 @@ document.querySelectorAll('.categoryFilter').forEach(b=>b.addEventListener('clic
   const panel=document.createElement('div');
   panel.className='shopSearch';
   panel.hidden=true;
-  panel.innerHTML='<input type="search" id="coralSearchInput" placeholder="'+tr('searchPlaceholder')+'" aria-label="'+tr('search')+'"><button type="button" class="clearSearch" aria-label="'+(language==='nl'?'Wissen':'Clear search')+'">×</button>';
+  panel.innerHTML='<input type="search" id="coralSearchInput" placeholder="'+tr('searchPlaceholder')+'" aria-label="'+tr('search')+'"><button type="button" class="clearSearch" aria-label="'+tr('clearSearch')+'">×</button>';
   shop.insertBefore(panel,filters);
   const input=panel.querySelector('input');
   const clear=panel.querySelector('.clearSearch');
