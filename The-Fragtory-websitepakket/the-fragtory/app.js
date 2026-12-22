@@ -1,7 +1,7 @@
 
 const translations = {
   en: {
-    navHome:'Home',navShop:'Shop',navAbout:'About Us',navContact:'Contact',search:'Search',cart:'Shopping cart',
+    perksCorals:'CORALS',perksFrags:'FRAGS',perksPassion:'PASSION',heroImageAlt:'Colourful reef aquarium with corals and fish',navHome:'Home',navShop:'Shop',navAbout:'About Us',navContact:'Contact',search:'Search',cart:'Shopping cart',
     heroLine:'for your',reefTank:'Reef Tank',tagline:'Grow your reef, one frag at a time...',shopNow:'Shop now',
     our:'Our',viewAll:'View all products',filterCategories:'Filter coral categories',allCorals:'All Corals',softCorals:'Soft Corals',
     shoppingCart:'Shopping Cart',viewCart:'View Cart',orderViaWhatsApp:'Order via WhatsApp',aboutLead:'Let’s grow something amazing together...',
@@ -24,7 +24,7 @@ const translations = {
     stockCheckFailed:'We could not check the latest stock. Please try again in a moment.'
   },
   nl: {
-    navHome:'Home',navShop:'Winkel',navAbout:'Over ons',navContact:'Contact',search:'Zoeken',cart:'Winkelmandje',
+    perksCorals:'KORALEN',perksFrags:'FRAGS',perksPassion:'PASSIE',heroImageAlt:'Kleurrijk rifaquarium met koralen en vissen',navHome:'Home',navShop:'Winkel',navAbout:'Over ons',navContact:'Contact',search:'Zoeken',cart:'Winkelmandje',
     heroLine:'voor jouw',reefTank:'Rifaquarium',tagline:'Laat je rif groeien, frag voor frag...',shopNow:'Bekijk de koralen',
     our:'Onze',viewAll:'Bekijk alle koralen',filterCategories:'Filter op koraalcategorie',allCorals:'Alle koralen',softCorals:'Softkoralen',
     shoppingCart:'Winkelmandje',viewCart:'Bekijk winkelmandje',orderViaWhatsApp:'Bestellen via WhatsApp',aboutLead:'Laten we samen iets moois laten groeien...',
@@ -53,6 +53,7 @@ function applyLanguage() {
   document.documentElement.lang = language;
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = tr(el.dataset.i18nPlaceholder); });
+  document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.alt = tr(el.dataset.i18nAlt); });
   document.querySelectorAll('[data-i18n-aria-label]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.i18nAriaLabel)); });
   const searchInput = document.querySelector('#coralSearchInput');
   if (searchInput) { searchInput.placeholder = tr('searchPlaceholder'); searchInput.setAttribute('aria-label', tr('search')); }
