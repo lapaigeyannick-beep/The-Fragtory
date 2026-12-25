@@ -265,6 +265,8 @@ document.querySelector('#closeCart').onclick=closeCart;document.querySelector('#
 document.querySelector('#whatsapp').onclick=async()=>{if(!validateCustomer())return;if(!await verifyLatestStock())return;location.href='https://wa.me/32494370324?text='+encodeURIComponent(orderText());};
 document.querySelector('#email').onclick=async()=>{if(!validateCustomer())return;if(!await verifyLatestStock())return;location.href='https://mail.google.com/mail/?view=cm&fs=1&to=thefragtory@gmail.com&su='+encodeURIComponent(language==='nl'?'Bestelaanvraag — The Fragtory':'Order enquiry — The Fragtory')+'&body='+encodeURIComponent(orderText());};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();document.querySelector('#photoViewer')?.classList.remove('open');}});
+const contactMenu=document.querySelector('.contactMenu');
+document.addEventListener('click',e=>{if(contactMenu?.open&&!contactMenu.contains(e.target))contactMenu.removeAttribute('open');});
 document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => {
   language = button.dataset.language === 'nl' ? 'nl' : 'en';
   localStorage.setItem('fragtory-language', language);
