@@ -39,7 +39,7 @@ async function loadProducts() {
 }
 function renderList() {
   const element = $('#productList');
-  element.innerHTML = products.length ? products.map(product => {
+  element.innerHTML = products.length ? [...products].sort((a, b) => a.name.localeCompare(b.name, undefined, {sensitivity: 'base'})).map(product => {
     const stock = product.items.reduce((sum, item) => sum + Number(item.stock || 0), 0);
     return `<button type="button" data-id="${esc(product.id)}" class="${product.id === editing ? 'active' : ''}">${esc(product.name)}<small>${esc(product.category)} · ${product.mode === 'sizes' ? 'Per size' : 'WYSIWYG'} · ${stock} in stock${product.visible === false ? ' · Hidden' : ''}</small></button>`;
   }).join('') : '<p class="emptyList">No products yet. Add your first coral.</p>';
