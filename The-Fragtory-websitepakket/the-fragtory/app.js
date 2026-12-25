@@ -1,8 +1,8 @@
 
 const translations = {
   en: {
-    perksCorals:'CORALS',perksFrags:'FRAGS',perksPassion:'PASSION',heroImageAlt:'Colourful reef aquarium with corals and fish',navHome:'Home',navShop:'Shop',navAbout:'About Us',navContact:'Contact',search:'Search',cart:'Shopping cart',
-    heroLine:'for your',reefTank:'Reef Tank',tagline:'Grow your reef, one frag at a time...',shopNow:'Shop now',
+    perksCorals:'CORALS',perksFrags:'FRAGS',perksPassion:'PASSION',heroImageAlt:'Colourful reef aquarium with corals and fish',navHome:'Home',navShop:'Our Corals',navAbout:'About Us',navContact:'Contact',search:'Search',cart:'Shopping cart',
+    heroLine:'for your',reefTank:'Reef Tank',tagline:'Grow your reef, one frag at a time...',shopNow:'Explore corals',
     our:'Our',viewAll:'View all products',filterCategories:'Filter coral categories',allCorals:'All Corals',softCorals:'Soft Corals',sortBy:'Sort by',sortNewest:'Newest first',sortOldest:'Oldest first',sortPriceLow:'Price: low to high',sortPriceHigh:'Price: high to low',sortNameAZ:'Name: A–Z',sortNameZA:'Name: Z–A',
     shoppingCart:'Shopping Cart',viewCart:'View Cart',orderViaWhatsApp:'Order via WhatsApp',aboutLead:'Let’s grow something amazing together...',
     aboutSince:'Growing corals since 2011.',aboutStory:'Driven by a love for corals, a passion for reef keeping, and the joy of sharing it all with fellow enthusiasts.',
@@ -24,8 +24,8 @@ const translations = {
     stockCheckFailed:'We could not check the latest stock. Please try again in a moment.'
   },
   nl: {
-    perksCorals:'KORALEN',perksFrags:'FRAGS',perksPassion:'PASSIE',heroImageAlt:'Kleurrijk rifaquarium met koralen en vissen',navHome:'Home',navShop:'Winkel',navAbout:'Over ons',navContact:'Contact',search:'Zoeken',cart:'Winkelmandje',
-    heroLine:'voor jouw',reefTank:'Rifaquarium',tagline:'Laat je rif groeien, frag voor frag...',shopNow:'Bekijk de koralen',
+    perksCorals:'KORALEN',perksFrags:'FRAGS',perksPassion:'PASSIE',heroImageAlt:'Kleurrijk rifaquarium met koralen en vissen',navHome:'Home',navShop:'Onze koralen',navAbout:'Over ons',navContact:'Contact',search:'Zoeken',cart:'Winkelmandje',
+    heroLine:'voor jouw',reefTank:'Rifaquarium',tagline:'Laat je rif groeien, frag voor frag...',shopNow:'Ontdek koralen',
     our:'Onze',viewAll:'Bekijk alle koralen',filterCategories:'Filter op koraalcategorie',allCorals:'Alle koralen',softCorals:'Softkoralen',sortBy:'Sorteren op',sortNewest:'Nieuwste eerst',sortOldest:'Oudste eerst',sortPriceLow:'Prijs: laag naar hoog',sortPriceHigh:'Prijs: hoog naar laag',sortNameAZ:'Naam: A–Z',sortNameZA:'Naam: Z–A',
     shoppingCart:'Winkelmandje',viewCart:'Bekijk winkelmandje',orderViaWhatsApp:'Bestellen via WhatsApp',aboutLead:'Laten we samen iets moois laten groeien...',
     aboutSince:'Koralen kweken sinds 2011.',aboutStory:'Gedreven door onze liefde voor koralen, passie voor het houden van een rifaquarium en het plezier om die passie te delen met andere liefhebbers.',
