@@ -80,3 +80,13 @@ footer img { width:150px; height:114px; object-fit:contain; object-position:left
 .languageSwitch button{border:0;border-radius:16px;padding:6px 9px;background:transparent;color:#9eabc5;font-size:11px;font-weight:800;letter-spacing:.04em}
 .languageSwitch button.active{background:linear-gradient(110deg,#00bce9,#712cff);color:#fff;box-shadow:0 0 10px #2356ff66}
 @media(max-width:760px){.headActions{gap:9px}.languageSwitch{gap:1px;padding:3px}.languageSwitch button{padding:5px 7px;font-size:10px}}
+
+/* Contact menu */
+.contactMenu{position:relative;color:#e2e8f7;font-weight:650;font-size:15px}
+.contactMenu summary{list-style:none;cursor:pointer}
+.contactMenu summary::-webkit-details-marker{display:none}
+.contactMenu summary:hover,.contactMenu[open] summary{color:var(--cyan)}
+.contactOptions{position:absolute;top:calc(100% + 15px);right:0;z-index:20;display:grid;min-width:145px;padding:7px;background:#0b1429;border:1px solid #28539b;border-radius:12px;box-shadow:0 12px 30px #0009}
+.contactOptions a{padding:10px 12px;border-radius:7px;color:#edf4ff;font-size:14px}
+.contactOptions a:hover{background:#17284b;color:var(--cyan)}
+@media(max-width:760px){.contactMenu{font-size:12px}.contactOptions{top:calc(100% + 10px);right:0;min-width:130px}.contactOptions a{font-size:13px}}
