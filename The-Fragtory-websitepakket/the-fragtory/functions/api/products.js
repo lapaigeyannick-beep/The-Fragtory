@@ -11,6 +11,9 @@ export async function onRequestPost({request,env}) {
   if (!env.DB) return json({error:'Database is not configured.'},503);
   let p; try { p=await request.json(); } catch { return json({error:'Invalid JSON.'},400); }
   if (!validProduct(p)) return json({error:'Check the product fields, price, stock and at least one item/size.'},400);
+  const existing=await env.DB.prepare('SELECT data FROM products WHERE id=?1').bind(p.id).first();
+  if(existing?.data){const previous=JSON.parse(existing.data);if(previous.createdAt)p.createdAt=previous.createdAt;else delete p.createdAt;}
+  else p.createdAt=new Date().toISOString();
   await env.DB.prepare('INSERT INTO products (id,data,sort_order) VALUES (?1,?2,?3) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(p.id,JSON.stringify(p),Number(p.sortOrder)||0).run();
   return json({ok:true,product:p});
 }
