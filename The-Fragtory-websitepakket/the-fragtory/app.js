@@ -3,7 +3,7 @@ const translations = {
   en: {
     perksCorals:'CORALS',perksFrags:'FRAGS',perksPassion:'PASSION',heroImageAlt:'Colourful reef aquarium with corals and fish',navHome:'Home',navShop:'Shop',navAbout:'About Us',navContact:'Contact',search:'Search',cart:'Shopping cart',
     heroLine:'for your',reefTank:'Reef Tank',tagline:'Grow your reef, one frag at a time...',shopNow:'Shop now',
-    our:'Our',viewAll:'View all products',filterCategories:'Filter coral categories',allCorals:'All Corals',softCorals:'Soft Corals',
+    our:'Our',viewAll:'View all products',filterCategories:'Filter coral categories',allCorals:'All Corals',softCorals:'Soft Corals',sortBy:'Sort by',sortNewest:'Newest first',sortOldest:'Oldest first',sortPriceLow:'Price: low to high',sortPriceHigh:'Price: high to low',sortNameAZ:'Name: A–Z',sortNameZA:'Name: Z–A',
     shoppingCart:'Shopping Cart',viewCart:'View Cart',orderViaWhatsApp:'Order via WhatsApp',aboutLead:'Let’s grow something amazing together...',
     aboutSince:'Growing corals since 2011.',aboutStory:'Driven by a love for corals, a passion for reef keeping, and the joy of sharing it all with fellow enthusiasts.',
     footerLine:'Corals · Frags · Passion',each:'each',followUs:'Follow The Fragtory',close:'Close',closePhoto:'Close photo',previousPhoto:'Previous photo',nextPhoto:'Next photo',coralPhoto:'Coral photo',clearSearch:'Clear search',total:'Total',
@@ -26,7 +26,7 @@ const translations = {
   nl: {
     perksCorals:'KORALEN',perksFrags:'FRAGS',perksPassion:'PASSIE',heroImageAlt:'Kleurrijk rifaquarium met koralen en vissen',navHome:'Home',navShop:'Winkel',navAbout:'Over ons',navContact:'Contact',search:'Zoeken',cart:'Winkelmandje',
     heroLine:'voor jouw',reefTank:'Rifaquarium',tagline:'Laat je rif groeien, frag voor frag...',shopNow:'Bekijk de koralen',
-    our:'Onze',viewAll:'Bekijk alle koralen',filterCategories:'Filter op koraalcategorie',allCorals:'Alle koralen',softCorals:'Softkoralen',
+    our:'Onze',viewAll:'Bekijk alle koralen',filterCategories:'Filter op koraalcategorie',allCorals:'Alle koralen',softCorals:'Softkoralen',sortBy:'Sorteren op',sortNewest:'Nieuwste eerst',sortOldest:'Oudste eerst',sortPriceLow:'Prijs: laag naar hoog',sortPriceHigh:'Prijs: hoog naar laag',sortNameAZ:'Naam: A–Z',sortNameZA:'Naam: Z–A',
     shoppingCart:'Winkelmandje',viewCart:'Bekijk winkelmandje',orderViaWhatsApp:'Bestellen via WhatsApp',aboutLead:'Laten we samen iets moois laten groeien...',
     aboutSince:'Koralen kweken sinds 2011.',aboutStory:'Gedreven door onze liefde voor koralen, passie voor het houden van een rifaquarium en het plezier om die passie te delen met andere liefhebbers.',
     footerLine:'Koralen · Frags · Passie',each:'per stuk',followUs:'Volg The Fragtory',close:'Sluiten',closePhoto:'Foto sluiten',previousPhoto:'Vorige foto',nextPhoto:'Volgende foto',coralPhoto:'Koraalfoto',clearSearch:'Wissen',total:'Totaal',
@@ -123,11 +123,31 @@ function openPhotoViewer(images,alt,index=0){
 })();
 function renderProducts() {
   const query=searchTerm.trim().toLocaleLowerCase();
+  const sortMode=document.querySelector('#productSort')?.value||'newest';
   const shown = products.map((p,index)=>({...p,index})).filter(p=>{
     if(p.visible===false||(activeCategory!=='All'&&p.category!==activeCategory))return false;
     if(!query)return true;
     const searchable=[p.name,p.category,p.description,...(p.items||[]).flatMap(it=>[it.label,it.name])].join(' ').toLocaleLowerCase();
     return searchable.includes(query);
+  }).sort((a,b)=>{
+    const dateA=Date.parse(a.createdAt||'');
+    const dateB=Date.parse(b.createdAt||'');
+    const validA=Number.isFinite(dateA),validB=Number.isFinite(dateB);
+    const price=p=>Math.min(...(p.items||[]).map(it=>Number(it.price)).filter(Number.isFinite));
+    if(sortMode==='newest'||sortMode==='oldest'){
+      if(validA!==validB)return validA?-1:1;
+      if(!validA)return a.index-b.index;
+      return sortMode==='newest'?dateB-dateA:dateA-dateB;
+    }
+    if(sortMode==='price-asc'||sortMode==='price-desc'){
+      const pa=price(a),pb=price(b);
+      if(pa!==pb)return sortMode==='price-asc'?pa-pb:pb-pa;
+    }
+    if(sortMode==='name-asc'||sortMode==='name-desc'){
+      const names=a.name.localeCompare(b.name,language==='nl'?'nl':'en',{sensitivity:'base'});
+      if(names)return sortMode==='name-asc'?names:-names;
+    }
+    return a.index-b.index;
   });
   document.querySelector('#products').innerHTML = shown.length ? shown.map(p=>{
     const largeAvailable = p.items.findIndex(it=>String(it.label||'').trim().toLowerCase()==='large' && stockFor(p,it)>0);
@@ -148,6 +168,7 @@ function updateProductCard(i,j) {
   document.querySelector(`#status-${i}`).textContent=stock<=0?tr('outOfStock'):stock<=inCart?tr('maxInCart'):tr('available');
 }
 document.querySelectorAll('.categoryFilter').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.category;renderProducts()}));
+document.querySelector('#productSort')?.addEventListener('change',renderProducts);
 
 (function setupSearch(){
   const button=document.querySelector('.search');
