@@ -40,13 +40,13 @@ footer img { width:150px; height:114px; object-fit:contain; object-position:left
 @media(max-width:390px) { nav a { font-size:11px; } .perkWord b { font-size:10px; letter-spacing:.1em; } }
 
 /* V7: coral category filters */
-.categoryFilters{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 22px}
+.categoryFilters{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 22px}.sortLabel{margin-left:auto;color:var(--muted);font-size:13px;font-weight:650}.productSort{max-width:230px;border:1px solid #28539b;border-radius:24px;padding:10px 38px 10px 16px;background:#081329;color:#fff;font:inherit;font-size:13px;}
 .categoryFilter{border:1px solid #28539b;border-radius:24px;padding:10px 22px;background:#081329;color:#dce7ff;font-size:14px;font-weight:700;letter-spacing:.02em;transition:background .18s,border-color .18s,box-shadow .18s}
 .categoryFilter:hover{border-color:var(--cyan);color:#fff}
 .categoryFilter.active{border-color:transparent;background:linear-gradient(105deg,#00bce9,#712cff);color:#fff;box-shadow:0 0 18px #2356ff66}
 .productCategory{display:inline-block;margin:0 0 9px;padding:5px 10px;border:1px solid #31548e;border-radius:20px;color:#76dcff;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
 .emptyCategory{grid-column:1/-1;color:var(--muted);padding:24px 4px;border:1px dashed #294477;border-radius:12px;text-align:center}
-@media(max-width:760px){.categoryFilters{gap:8px;margin-bottom:16px}.categoryFilter{flex:1 1 auto;padding:10px 13px;font-size:12px}}
+@media(max-width:760px){.categoryFilters{gap:8px;margin-bottom:16px}.sortLabel{margin-left:0}.productSort{flex:1;max-width:none;min-width:170px}.categoryFilter{flex:1 1 auto;padding:10px 13px;font-size:12px}}
 
 /* V8: navigation spacing, About story and social links */
 #shop{scroll-margin-top:128px}
