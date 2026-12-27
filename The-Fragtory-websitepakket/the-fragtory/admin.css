@@ -9,3 +9,10 @@
 .photoThumb img{display:block;width:100%;height:100%;object-fit:cover}
 .photoThumb button{position:absolute;top:3px;right:3px;width:23px;height:23px;padding:0;border:1px solid #ffb8cb;border-radius:50%;background:#492638;color:#fff;font-size:18px;line-height:18px;cursor:pointer;box-shadow:0 1px 5px #0008}
 .photoThumb button:hover{background:#a52e53}
+
+.galleryHelp{flex:0 0 100%;color:#91a5c8;font-size:11px;margin:0 0 2px}
+.photoThumb{cursor:grab;touch-action:pan-y;transition:border-color .15s,opacity .15s,transform .15s}
+.photoThumb:active{cursor:grabbing}
+.photoThumb.is-dragging{opacity:.35;transform:scale(.96)}
+.photoThumb.drag-over{border:2px dashed #65d9f4;transform:scale(1.04)}
+.photoThumb button{cursor:pointer}
