@@ -104,7 +104,44 @@ function addItem(item = {}) {
   };
   const renderGallery = () => {
     const urls = galleryUrls();
-    galleryEditor.innerHTML = urls.map((url,index) => `<div class="photoThumb"><img src="${esc(url)}" alt="Coral photo ${index+1}"><button type="button" data-remove-photo="${index}" title="Remove this photo" aria-label="Remove photo ${index+1}">×</button></div>`).join('');
+    galleryEditor.innerHTML = '<small class="galleryHelp">Drag photos to reorder. The first photo is the main image.</small>' +
+      urls.map((url,index) => `<div class="photoThumb" draggable="true" data-photo-index="${index}"><img src="${esc(url)}" alt="Coral photo ${index+1}"><button type="button" data-remove-photo="${index}" title="Remove this photo" aria-label="Remove photo ${index+1}">×</button></div>`).join('');
+    galleryEditor.querySelectorAll('.photoThumb').forEach(thumb => {
+      thumb.addEventListener('dragstart', event => {
+        row.dataset.dragPhotoIndex = thumb.dataset.photoIndex;
+        thumb.classList.add('is-dragging');
+        if (event.dataTransfer) {
+          event.dataTransfer.effectAllowed = 'move';
+          event.dataTransfer.setData('text/plain', thumb.dataset.photoIndex);
+        }
+      });
+      thumb.addEventListener('dragend', () => {
+        delete row.dataset.dragPhotoIndex;
+        galleryEditor.querySelectorAll('.photoThumb').forEach(item => item.classList.remove('is-dragging','drag-over'));
+      });
+      thumb.addEventListener('dragover', event => {
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+        thumb.classList.add('drag-over');
+      });
+      thumb.addEventListener('dragleave', () => thumb.classList.remove('drag-over'));
+      thumb.addEventListener('drop', event => {
+        event.preventDefault();
+        thumb.classList.remove('drag-over');
+        const from = Number(row.dataset.dragPhotoIndex ?? event.dataTransfer?.getData('text/plain'));
+        const to = Number(thumb.dataset.photoIndex);
+        const reordered = galleryUrls();
+        if (!Number.isInteger(from) || from < 0 || from >= reordered.length || from === to) return;
+        const [moved] = reordered.splice(from, 1);
+        reordered.splice(to, 0, moved);
+        imageInput.value = reordered[0] || '';
+        row.dataset.gallery = JSON.stringify(reordered);
+        if (reordered.length) { preview.src = reordered[0]; preview.hidden = false; }
+        else { preview.removeAttribute('src'); preview.hidden = true; }
+        galleryStatus.textContent = 'Photo order changed. Save the product to apply it.';
+        renderGallery();
+      });
+    });
     galleryEditor.querySelectorAll('[data-remove-photo]').forEach(button => button.onclick = () => {
       const target = galleryUrls()[Number(button.dataset.removePhoto)];
       if (!target || !confirm('Remove this photo from the coral? Save the product to confirm the change.')) return;
