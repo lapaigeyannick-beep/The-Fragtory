@@ -3,7 +3,7 @@ const translations = {
   en: {
     perksCorals:'CORALS',perksFrags:'FRAGS',perksPassion:'PASSION',heroImageAlt:'Colourful reef aquarium with corals and fish',navHome:'Home',navShop:'Our Corals',navAbout:'About Us',navContact:'Contact',search:'Search',cart:'Shopping cart',
     heroLine:'for your',reefTank:'Reef Tank',tagline:'Grow your reef, one frag at a time...',shopNow:'Explore corals',
-    our:'Our',viewAll:'View all products',filterCategories:'Filter coral categories',allCorals:'All Corals',softCorals:'Soft Corals',sortBy:'Sort by',sortNewest:'Newest first',sortOldest:'Oldest first',sortPriceLow:'Price: low to high',sortPriceHigh:'Price: high to low',sortNameAZ:'Name: A–Z',sortNameZA:'Name: Z–A',
+    our:'Our',viewAll:'View all products',filterCategories:'Filter coral categories',allCorals:'All Corals',softCorals:'Soft Corals',sortBy:'Sort by',sortNewest:'Newest first',sortPriceLow:'Price: low to high',sortPriceHigh:'Price: high to low',sortNameAZ:'Name: A–Z',sortNameZA:'Name: Z–A',
     shoppingCart:'Shopping Cart',viewCart:'View Cart',orderViaWhatsApp:'Order via WhatsApp',aboutLead:'Let’s grow something amazing together...',
     aboutSince:'Growing corals since 2011.',aboutStory:'Driven by a love for corals, a passion for reef keeping, and the joy of sharing it all with fellow enthusiasts.',
     footerLine:'Corals · Frags · Passion',each:'each',followUs:'Follow The Fragtory',close:'Close',closePhoto:'Close photo',previousPhoto:'Previous photo',nextPhoto:'Next photo',coralPhoto:'Coral photo',clearSearch:'Clear search',total:'Total',
@@ -26,7 +26,7 @@ const translations = {
   nl: {
     perksCorals:'KORALEN',perksFrags:'FRAGS',perksPassion:'PASSIE',heroImageAlt:'Kleurrijk rifaquarium met koralen en vissen',navHome:'Home',navShop:'Onze koralen',navAbout:'Over ons',navContact:'Contact',search:'Zoeken',cart:'Winkelmandje',
     heroLine:'voor jouw',reefTank:'Rifaquarium',tagline:'Laat je rif groeien, frag voor frag...',shopNow:'Ontdek koralen',
-    our:'Onze',viewAll:'Bekijk alle koralen',filterCategories:'Filter op koraalcategorie',allCorals:'Alle koralen',softCorals:'Softkoralen',sortBy:'Sorteren op',sortNewest:'Nieuwste eerst',sortOldest:'Oudste eerst',sortPriceLow:'Prijs: laag naar hoog',sortPriceHigh:'Prijs: hoog naar laag',sortNameAZ:'Naam: A–Z',sortNameZA:'Naam: Z–A',
+    our:'Onze',viewAll:'Bekijk alle koralen',filterCategories:'Filter op koraalcategorie',allCorals:'Alle koralen',softCorals:'Softkoralen',sortBy:'Sorteren op',sortNewest:'Nieuwste eerst',sortPriceLow:'Prijs: laag naar hoog',sortPriceHigh:'Prijs: hoog naar laag',sortNameAZ:'Naam: A–Z',sortNameZA:'Naam: Z–A',
     shoppingCart:'Winkelmandje',viewCart:'Bekijk winkelmandje',orderViaWhatsApp:'Bestellen via WhatsApp',aboutLead:'Laten we samen iets moois laten groeien...',
     aboutSince:'Koralen kweken sinds 2011.',aboutStory:'Gedreven door onze liefde voor koralen, passie voor het houden van een rifaquarium en het plezier om die passie te delen met andere liefhebbers.',
     footerLine:'Koralen · Frags · Passie',each:'per stuk',followUs:'Volg The Fragtory',close:'Sluiten',closePhoto:'Foto sluiten',previousPhoto:'Vorige foto',nextPhoto:'Volgende foto',coralPhoto:'Koraalfoto',clearSearch:'Wissen',total:'Totaal',
@@ -134,10 +134,10 @@ function renderProducts() {
     const dateB=Date.parse(b.createdAt||'');
     const validA=Number.isFinite(dateA),validB=Number.isFinite(dateB);
     const price=p=>Math.min(...(p.items||[]).map(it=>Number(it.price)).filter(Number.isFinite));
-    if(sortMode==='newest'||sortMode==='oldest'){
+    if(sortMode==='newest'){
       if(validA!==validB)return validA?-1:1;
       if(!validA)return a.index-b.index;
-      return sortMode==='newest'?dateB-dateA:dateA-dateB;
+      return dateB-dateA;
     }
     if(sortMode==='price-asc'||sortMode==='price-desc'){
       const pa=price(a),pb=price(b);
